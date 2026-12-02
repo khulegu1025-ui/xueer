@@ -12,7 +12,7 @@
   var PLAY_SVG = '<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M4 9h4l5-4.5v15L8 15H4z" fill="currentColor"/><path d="M16 8.5c1.3 1 2 2.2 2 3.5s-.7 2.5-2 3.5M18.6 6c2 1.6 3.1 3.7 3.1 6s-1.1 4.4-3.1 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 
   function sylBtn(hz, py, label) {
-    return '<button class="syl-btn" type="button" data-say="' + U.esc(hz) + '" aria-label="Play ' + U.esc(py) + '">' +
+    return '<button class="syl-btn" type="button" data-say="' + U.esc(hz) + '" data-py="' + U.esc(py) + '" aria-label="Play ' + U.esc(py) + '">' +
       (label ? '<b>' + U.esc(label) + '</b>' : '') + U.hz(hz, py) + U.py(py) + '</button>';
   }
 
@@ -26,10 +26,10 @@
 
   /* ---------- Sounds ---------- */
   function voiceLine() {
-    if (!SP.supported) return 'This browser has no speech output. Use Chrome or Edge for the play buttons.';
     var v = SP.pick();
-    if (v) return 'Play buttons use the voice <b>' + U.esc(v.name) + '</b>. Change it under Record → Settings.';
-    return 'No Chinese voice found yet. On Windows: Settings → Time &amp; language → Speech → Add voices → Chinese (Simplified, China). Chrome and Edge also bring online Chinese voices.';
+    return 'Syllables and words play recordings of native speakers. ' +
+      (v ? 'Sentences use the voice <b>' + U.esc(v.name) + '</b>.' : 'This browser has no Chinese voice, so sentences play word by word from the recordings.') +
+      ' No sound? Run the sound check in <a href="#/log/settings">Log → Settings</a>.';
   }
 
   function guideTab() {
@@ -111,7 +111,7 @@
     U.$('[data-q1fb]', root).innerHTML = '';
     U.$('[data-q1="next"]', root).hidden = true;
     q1Score();
-    SP.speak(it.hz);
+    SP.speak(it.hz, { py: it.py });
   }
   function q1Score() {
     U.$('[data-q1score]', root).textContent = q1.n ? 'This round: ' + q1.ok + ' of ' + q1.n + ' right' : 'Listen, then choose.';
@@ -443,7 +443,7 @@
     if (!q) return;
     if (e.key === ' ' && !onControl) {
       e.preventDefault();
-      if (q.item) SP.speak(tab === 'tones' ? q.item.hz : q.item.w[0]);
+      if (q.item) { if (tab === 'tones') SP.speak(q.item.hz, { py: q.item.py }); else SP.speak(q.item.w[0]); }
       else if (tab === 'tones') q1Next(); else q2Next();
     } else if (e.key === 'Enter' && !onControl && q.answered) {
       e.preventDefault();
@@ -485,7 +485,7 @@
       var t;
       if ((t = e.target.closest('[data-q1]'))) {
         var a1 = t.getAttribute('data-q1');
-        if (a1 === 'next' || !q1.item) q1Next(); else SP.speak(q1.item.hz);
+        if (a1 === 'next' || !q1.item) q1Next(); else SP.speak(q1.item.hz, { py: q1.item.py });
         return;
       }
       if ((t = e.target.closest('[data-t1]'))) { if (!q1.item) { q1Next(); return; } q1Answer(Number(t.getAttribute('data-t1'))); return; }

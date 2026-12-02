@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaigbscreen.css">
   <link rel="stylesheet" href="css/styles.css">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' https://api.github.com https://cdn.jsdelivr.net; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' https://api.github.com https://cdn.jsdelivr.net; img-src 'self' data:; media-src 'self' blob: https://cdn.jsdelivr.net; object-src 'none'; base-uri 'self'; form-action 'none'">
   <script src="js/boot.js"></script>
 </head>
 <body>
@@ -38,7 +38,7 @@
         <p class="nav-group">Plan</p>
         <a href="#/today" data-nav="today"><span class="nz" lang="zh-CN">今天</span><span class="ne">Today</span></a>
         <a href="#/start" data-nav="start"><span class="nz" lang="zh-CN">开始</span><span class="ne">Start here</span></a>
-        <a href="#/roadmap" data-nav="roadmap"><span class="nz" lang="zh-CN">路线</span><span class="ne">Roadmap</span></a>
+        <a href="#/path" data-nav="path"><span class="nz" lang="zh-CN">目标</span><span class="ne">Goal &amp; path</span></a>
         <a href="#/plan" data-nav="plan"><span class="nz" lang="zh-CN">计划</span><span class="ne">Daily plan</span></a>
         <p class="nav-group">Practice</p>
         <a href="#/review" data-nav="review"><span class="nz" lang="zh-CN">复习</span><span class="ne">Review</span><span class="badge" data-due-badge hidden></span></a>
@@ -47,6 +47,7 @@
         <a href="#/speak" data-nav="speak"><span class="nz" lang="zh-CN">口语</span><span class="ne">Speaking &amp; listening</span></a>
         <a href="#/read" data-nav="read"><span class="nz" lang="zh-CN">阅读</span><span class="ne">Reading</span></a>
         <a href="#/write" data-nav="write"><span class="nz" lang="zh-CN">写作</span><span class="ne">Writing</span></a>
+        <a href="#/work" data-nav="work"><span class="nz" lang="zh-CN">职场</span><span class="ne">Work &amp; life</span></a>
         <p class="nav-group">Library</p>
         <a href="#/resources" data-nav="resources"><span class="nz" lang="zh-CN">资源</span><span class="ne">Resources</span></a>
         <a href="#/log" data-nav="log"><span class="nz" lang="zh-CN">记录</span><span class="ne">Log &amp; backup</span></a>
@@ -61,6 +62,7 @@
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" integrity="sha384-xd6VpwMU5AxPFzG/nyhXrW70SSR2usiUNV8RrA0wlOjYlCrZyzZC6JiR/mT51pm2" crossorigin="anonymous" defer></script>
+  <script src="js/data/audio.js" defer></script>
   <script src="js/data/vocab.js" defer></script>
   <script src="js/data/hanzi.js" defer></script>
   <script src="js/data/curriculum.js" defer></script>
@@ -69,15 +71,17 @@
   <script src="js/data/readings.js" defer></script>
   <script src="js/data/prompts.js" defer></script>
   <script src="js/data/resources.js" defer></script>
+  <script src="js/data/work.js" defer></script>
   <script src="js/core/util.js" defer></script>
   <script src="js/core/store.js" defer></script>
   <script src="js/core/logic.js" defer></script>
   <script src="js/core/srs.js" defer></script>
+  <script src="js/core/goal.js" defer></script>
   <script src="js/core/speech.js" defer></script>
   <script src="js/core/sync.js" defer></script>
   <script src="js/pages/today.js" defer></script>
   <script src="js/pages/start.js" defer></script>
-  <script src="js/pages/roadmap.js" defer></script>
+  <script src="js/pages/path.js" defer></script>
   <script src="js/pages/plan.js" defer></script>
   <script src="js/pages/review.js" defer></script>
   <script src="js/pages/hanzi.js" defer></script>
@@ -85,6 +89,7 @@
   <script src="js/pages/speak.js" defer></script>
   <script src="js/pages/read.js" defer></script>
   <script src="js/pages/write.js" defer></script>
+  <script src="js/pages/work.js" defer></script>
   <script src="js/pages/resources.js" defer></script>
   <script src="js/pages/log.js" defer></script>
   <script src="js/app.js" defer></script>

@@ -39,7 +39,7 @@
   }
 
   function lineHtml(ln, idx, dialogue) {
-    var syl = XE.store.state.profile.toneColors !== false ? U.splitPinyin(ln[1]) : null;
+    var syl = XE.store.state.profile.toneColors !== false ? U.splitPinyin(ln[1], U.latinWords(ln[0])) : null;
     if (syl && syl.length !== U.hanCount(ln[0])) syl = null;
     var k = 0;
     var zh = segment(ln[0]).map(function (tok) {
@@ -131,7 +131,7 @@
         return '<section class="section" style="margin-top:0;margin-bottom:28px"><h2 class="h">Stage ' + st + ' texts</h2><ul class="text-list">' + groups[st].map(function (t) {
           var r = S.state.reading[t.id];
           var chars = t.lines.reduce(function (a, l) { return a + U.hanCount(l[0]); }, 0);
-          return '<li><a class="tt" href="#/read/' + t.id + '"><span class="zh" lang="zh-CN">' + U.esc(t.zh) + '</span>' + U.esc(t.en) + '</a>' +
+          return '<li><a class="tt" href="#/read/' + t.id + '"><span class="zh" lang="zh-CN">' + U.esc(t.zh) + '</span>' + U.esc(t.en) + (t.kind ? ' <span class="area ' + t.kind + '">' + (t.kind === 'work' ? 'Work' : 'Life') + '</span>' : '') + '</a>' +
             '<span class="read-mark row small muted">' + (r ? U.seal('读', t.id) + ' Read ' + U.plural(r.count, 'time') : chars + ' characters') + '</span></li>';
         }).join('') + '</ul></section>';
       }).join('') +
@@ -154,7 +154,8 @@
         '<button class="btn sm" type="button" data-act="play">Play all</button>' +
         '<label class="check-row small"><input type="checkbox" data-view="py"' + (view.py ? ' checked' : '') + '> Pinyin</label>' +
         '<label class="check-row small"><input type="checkbox" data-view="en"' + (view.en ? ' checked' : '') + '> English</label>' +
-        '<button class="btn sm primary" type="button" data-act="done" style="margin-left:auto">Mark as read</button>' +
+        (t.kind && t.dialogue ? '<a class="btn sm" href="#/work/play/' + encodeURIComponent(t.id) + '" style="margin-left:auto">Role-play</a>' : '') +
+        '<button class="btn sm primary" type="button" data-act="done"' + (t.kind && t.dialogue ? '' : ' style="margin-left:auto"') + '>Mark as read</button>' +
       '</div>' +
       t.lines.map(function (ln, i) { return lineHtml(ln, i, t.dialogue); }).join('') +
       '</div>' +

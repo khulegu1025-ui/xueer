@@ -7,6 +7,7 @@
   function parse() {
     var h = location.hash.replace(/^#\/?/, '');
     var parts = h.split('/').filter(Boolean).map(function (p) { try { return decodeURIComponent(p); } catch (e) { return p; } });
+    if (parts[0] === 'roadmap') parts[0] = 'path'; // old links
     var name = parts[0] && XE.pages[parts[0]] ? parts[0] : 'today';
     return { name: name, params: parts.slice(1) };
   }

@@ -1,4 +1,4 @@
-/* Curated resources. type: video | podcast | tv | app | reader | tutor | method.
+/* Curated resources. type: video | podcast | tv | reader | work | app | tutor | method.
    yt = YouTube search query (used when no stable channel URL is known). */
 (function (XE) {
   function R(o) { return o; }
@@ -187,6 +187,44 @@
       why: 'Good for the habit, weak for listening volume, recall and speaking.',
       how: 'Keep it as a 5–10 minute bonus. Never count it as your session.' }),
 
+    // Work and tech in Chinese
+    R({ id: 'bizchinese', name: 'Workplace Mandarin lessons', type: 'work', stages: [2, 3], yt: 'business Chinese workplace Mandarin office conversation',
+      what: 'YouTube lessons on office Mandarin: meetings, emails, phone calls, small talk with colleagues.',
+      why: 'Bridges textbook Chinese and the language of an office, before you are in one.',
+      how: 'One lesson a week from Stage 2. Shadow the dialogues and add the phrases you would really use.' }),
+    R({ id: 'bilitech', name: 'Bilibili tech talks', type: 'work', stages: [3, 4, 5], url: 'https://search.bilibili.com/all?keyword=%E6%8A%80%E6%9C%AF%E5%88%86%E4%BA%AB',
+      what: 'Conference talks, tutorials and programmer vlogs in Chinese. Search your stack in Chinese, for example 后端 架构 or 前端 性能优化.',
+      why: 'Native-speed technical listening where slides and code anchor the meaning.',
+      how: 'One talk a week from Stage 3, with Chinese subtitles on. Write five sentences summarising it.' }),
+    R({ id: 'juejin', name: 'Juejin 掘金', type: 'work', stages: [3, 4, 5], url: 'https://juejin.cn',
+      what: 'A large Chinese developer community: articles on front end, back end, AI, and careers.',
+      why: 'Engineers writing about things you already know, so the context carries you through the Chinese.',
+      how: 'One short article a day in your area. Tap-translate only what blocks you; mine words you meet twice.' }),
+    R({ id: 'runoob', name: 'Runoob 菜鸟教程', type: 'work', stages: [3, 4], url: 'https://www.runoob.com',
+      what: 'Short, simple Chinese tutorials for almost every language and tool.',
+      why: 'The easiest technical Chinese there is: plain sentences about content you already understand.',
+      how: 'Read the tutorial for a language you know well. Your first technical reading in Chinese.' }),
+    R({ id: 'mdncn', name: 'MDN Web Docs in Chinese', type: 'work', stages: [3, 4, 5], url: 'https://developer.mozilla.org/zh-CN/',
+      what: 'Mozilla\'s web documentation, translated into Chinese.',
+      why: 'Read pages you know in English to learn how technical Chinese is phrased.',
+      how: 'One familiar page a week: Chinese first, English only to check.' }),
+    R({ id: 'leetcodecn', name: 'LeetCode China 力扣', type: 'work', stages: [3, 4, 5], url: 'https://leetcode.cn',
+      what: 'The Chinese LeetCode, with problem statements and discussions in Chinese.',
+      why: 'Problems you already know how to think about, and the exact words used in technical interviews.',
+      how: 'Re-solve problems you know, reading only the Chinese. Explain your approach aloud in Chinese before coding.' }),
+    R({ id: 'v2ex', name: 'V2EX', type: 'work', stages: [4, 5], url: 'https://www.v2ex.com',
+      what: 'A forum for programmers and creative people, in Chinese.',
+      why: 'How engineers really write: informal, mixed with English, full of talk about jobs, offers and remote work.',
+      how: 'Read the job and career threads for workplace language you will not find in textbooks.' }),
+    R({ id: 'nowcoder', name: 'Nowcoder 牛客网', type: 'work', stages: [4, 5], url: 'https://www.nowcoder.com',
+      what: 'Interview preparation, including first-hand interview write-ups (面经) by candidates.',
+      why: 'Shows what Chinese tech interviews ask, in the interviewers\' own words.',
+      how: 'Read 面经 for your role and answer the questions aloud. Add the ones you cannot answer to your interview practice.' }),
+    R({ id: 'zhipin', name: 'BOSS Zhipin job ads', type: 'work', stages: [3, 4, 5], url: 'https://www.zhipin.com',
+      what: 'A major Chinese job platform. Job ads are public to read.',
+      why: 'Twenty job ads for your role are a vocabulary list made by the market: skills, duties and requirements.',
+      how: 'From Stage 3, read a few ads for your role each week and mine the repeated words. Use them in your CV at Stage 4.' }),
+
     // People
     R({ id: 'italki', name: 'italki or Preply tutors', type: 'tutor', stages: [1, 2, 3, 4, 5], url: 'https://www.italki.com',
       what: 'One-to-one lessons with Chinese tutors over video.',
@@ -202,6 +240,6 @@
   XE.data.resources.forEach(function (r) { XE.data.resourceIndex[r.id] = r; });
 
   XE.data.resourceTypes = {
-    video: 'Video', podcast: 'Podcast', tv: 'TV and platforms', reader: 'Reading', app: 'Apps and tools', tutor: 'People', method: 'Method'
+    video: 'Video', podcast: 'Podcast', tv: 'TV and platforms', reader: 'Reading', work: 'Work and tech', app: 'Apps and tools', tutor: 'People', method: 'Method'
   };
 })(window.XE);

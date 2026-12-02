@@ -118,7 +118,7 @@
       else drawPad(c.hz, 'animate');
       var wb = U.$('[data-write]', root); if (wb) wb.remove();
     }
-    if (S.state.profile.autoplay) XE.speech.speak(c.hz);
+    if (S.state.profile.autoplay) XE.speech.speak(c.hz, { py: c.py });
 
     U.$('[data-actions]', root).innerHTML = '<div class="grades">' + GRADES.map(function (g) {
       var ivl = R.schedule(c, g[0]).ivl;

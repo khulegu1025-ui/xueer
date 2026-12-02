@@ -136,13 +136,18 @@
     return r.map(function (p) { return chars.slice(p[0], p[1]).join(''); });
   };
 
-  /* Split a pinyin string into syllables (punctuation dropped). Returns null if it cannot be parsed. */
-  U.splitPinyin = function (py) {
+  /* English words written inside Chinese text, such as bug or PR, lower-cased. */
+  U.latinWords = function (s) { return (String(s || '').match(/[A-Za-z]+/g) || []).map(function (w) { return w.toLowerCase(); }); };
+
+  /* Split a pinyin string into syllables (punctuation dropped). Returns null if it cannot be parsed.
+     skip: English words that appear as-is in the Chinese text (see U.latinWords); they are not syllables. */
+  U.splitPinyin = function (py, skip) {
     var out = [];
     var chunks = String(py || '').normalize('NFC').split(/[\s'’\-·]+/);
     for (var i = 0; i < chunks.length; i++) {
       var w = chunks[i].replace(/[^\p{L}]/gu, '');
       if (!w) continue;
+      if (skip && skip.indexOf(w.toLowerCase()) >= 0) continue;
       var s = U.segmentWord(w);
       if (!s) return null;
       out = out.concat(s);
@@ -156,7 +161,7 @@
   U.hz = function (hz, py, cls) {
     var chars = Array.from(String(hz || ''));
     var n = chars.filter(U.isHan).length;
-    var syl = (py && toneOn()) ? U.splitPinyin(py) : null;
+    var syl = (py && toneOn()) ? U.splitPinyin(py, U.latinWords(hz)) : null;
     if (!syl || syl.length !== n) syl = null;
     var k = 0;
     var inner = chars.map(function (c) {
@@ -197,8 +202,9 @@
     var r = ((U.hashStr(String(seed || ch)) % 7) - 3);
     return '<span class="seal" style="--rot:' + r + 'deg" lang="zh-CN">' + U.esc(ch) + '</span>';
   };
-  U.speakBtn = function (text, label, rate) {
-    return '<button class="icon-btn" type="button" data-say="' + U.esc(text) + '"' + (rate ? ' data-rate="' + rate + '"' : '') + ' aria-label="' + U.esc(label || ('Play ' + text)) + '" title="Play">' +
+  /* A play button. py (optional) lets single characters play the exact syllable recording. */
+  U.speakBtn = function (text, label, rate, py) {
+    return '<button class="icon-btn" type="button" data-say="' + U.esc(text) + '"' + (rate ? ' data-rate="' + rate + '"' : '') + (py ? ' data-py="' + U.esc(py) + '"' : '') + ' aria-label="' + U.esc(label || ('Play ' + text)) + '" title="Play">' +
       '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" fill="currentColor"/><path d="M13 6.5c1.2 1 1.8 2.2 1.8 3.5s-.6 2.5-1.8 3.5M15.2 4.5c1.8 1.5 2.8 3.4 2.8 5.5s-1 4-2.8 5.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>';
   };
   U.tabs = function (items, active, base) {
