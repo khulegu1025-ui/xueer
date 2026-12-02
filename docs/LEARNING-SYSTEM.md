@@ -6,6 +6,18 @@ The name comes from the first line of the *Analects*: 学而时习之, "to learn
 
 ---
 
+## The destination: work and live in Mandarin 用中文工作和生活
+
+The goal is not an exam score. It is to **work as an IT engineer and live in China in Mandarin**: follow a team meeting at normal speed and take part, pass a technical interview, write work messages and reports, and solve everyday problems (rent, the doctor, the bank, phone calls) without English. That is about the level of **HSK 5 (HSK 3.0 level 5), or CEFR B2**.
+
+Getting there takes about **1,500 hours** of study and practice, around **3,600 words** and **1,500 characters**. At 90 minutes a day that is roughly 2¾ years; at 2½ hours a day, about 20 months. Living or working in Chinese adds hours you do not have to schedule.
+
+The **Goal & path** page in the site shows the whole route: five milestones to the destination (and one beyond it), where you are on it, your hours by skill (listening, speaking, reading, writing, study), words and characters against each milestone, the checks still to do, your pace over the last four weeks, and the month you will arrive at that pace. Set a "work-ready by" date and it tells you the minutes a day you need.
+
+Hours come from the plan blocks you tick on Today, plus anything you log under **Other practice** (a drama episode, a tutor lesson, a meeting held in Chinese). Log everything: hours are the main measure of the path.
+
+---
+
 ## 1. Diagnosis: where you are
 
 **Your starting point:** 247+ days of Duolingo, a Chinese score of 11, almost no other study. You can introduce yourself and use a handful of phrases.
@@ -55,33 +67,38 @@ Pick one in the site (Daily plan page). You can change it any day.
 
 ### The stages
 
-| Stage | When | Words | Characters | You can… |
-|---|---|---|---|---|
-| 0 Sound reset 打基础 | Weeks 1–2 | 100 | 60 | Read any pinyin aloud; hear and say tone pairs; see characters as parts |
-| 1 Beginner 入门 | Months 1–3 | 500 | 400 | Talk 10 minutes about yourself and your life; order, shop, ask directions |
-| 2 Elementary 初级 | Months 4–6 | 1,200 | 800 | Slow everyday conversation without English; finish a graded reader |
-| 3 Intermediate 中级 | Months 7–12 | 2,500 | 1,300 | Follow YouTube with Chinese subtitles; 30-minute conversations with opinions |
-| 4 Upper-intermediate 中高级 | Year 2 | 5,000 | 2,200 | TV dramas with Chinese subtitles; a first native book; an hour of talk |
-| 5 Advanced 高级 | Year 3+ | 8,000+ | 3,000 | Talk shows without subtitles; novels for pleasure; present and argue |
+Targets are totals by the end of each stage. Hours count every kind of practice.
 
-Each stage has exit checks on the Roadmap page. Move up when you pass them, not when the calendar says so. The month estimates assume the standard plan, done most days.
+| Stage | When (90 min a day) | Hours | Words | Characters | You can… |
+|---|---|---|---|---|---|
+| 0 Sound reset 打基础 | Weeks 1–2 | 20 | 100 | 60 | Read any pinyin aloud; hear and say tone pairs; see characters as parts |
+| 1 Survival 能生存 | Months 1–3 | 150 | 600 | 450 | Order, pay, take a taxi, pick up a parcel; introduce yourself and your work for two minutes |
+| 2 Everyday life 能生活 | Months 4–10 | 450 | 1,300 | 800 | Rent a flat, see a doctor, deal with the bank; 20 minutes of small talk with colleagues |
+| 3 Work basics 能上班 | Months 11–20 | 900 | 2,400 | 1,200 | Give a stand-up update, explain a project you built, write a weekly report |
+| **4 Work-ready 能工作** | **Months 21–33** | **1,500** | **3,600** | **1,500** | **Follow and join a normal-speed meeting; pass a technical interview; live without English. About HSK 5, CEFR B2** |
+| 5 Beyond 更自如 | Year 3 and beyond | 2,500 | 5,500 | 2,500 | Lead a design review, give a tech talk, negotiate a salary or rent. About HSK 6, CEFR C1 |
+
+Hours are split by skill. By Stage 4 the targets are about 600 hours of listening, 300 of speaking, 270 of reading, 110 of writing and 220 of study (reviews, characters, words). Listening is the biggest share on purpose: understanding colleagues at full speed is the hardest part of working in Chinese.
+
+Each stage has checks on the Goal & path page: some measured for you (words, characters, listening hours, tone-pair accuracy), the rest ticked by you when they are honestly true. Move up when most checks are true, not when the calendar says so.
 
 ### Daily routine, standard intensity (minutes)
 
 Do the blocks in this order: reviews first because they are due today, listening in the middle while you are fresh.
 
-| Block | St 0 | St 1 | St 2 | St 3 | St 4 | St 5 |
-|---|---|---|---|---|---|---|
-| Review due cards | 15 | 20 | 20 | 15 | 10 | 10 |
-| Reset lesson (sounds) | 25 | | | | | |
-| New characters | 10 | 10 | 10 | 5 | | |
-| New words / sentence mining | 10 | 10 | 10 | 10 | 10 | |
-| Listening (comprehensible input) | 20 | 25 | 30 | 30 | 35 | 35 |
-| Shadowing | 10 | 10 | 5 | 5 | 5 | |
-| Speaking (self-talk, tutor) | | 5 | 5 | 10 | 15 | 20 |
-| Reading | | 5 | 10 | 10 | 15 | 20 |
-| Writing | 5 | 5 | 5 | 5 | 5 | 10 |
-| **Total** | **95** | **90** | **95** | **90** | **95** | **95** |
+| Block | Skill | St 0 | St 1 | St 2 | St 3 | St 4 | St 5 |
+|---|---|---|---|---|---|---|---|
+| Review due cards | Study | 15 | 15 | 15 | 15 | 10 | 10 |
+| Reset lesson (sounds) | Speaking | 20 | | | | | |
+| New characters | Study | 10 | 10 | 10 | 5 | | |
+| New words / sentence mining | Study | 10 | 10 | 10 | 10 | 10 | |
+| Listening (comprehensible input) | Listening | 20 | 25 | 25 | 25 | 30 | 35 |
+| Shadowing | Speaking | 10 | 10 | 5 | 5 | 5 | |
+| Life and work scenes (role-play) | Speaking | | 10 | 10 | 10 | 10 | |
+| Speaking (self-talk, tutor) | Speaking | | | 5 | 10 | 15 | 20 |
+| Reading | Reading | | 5 | 5 | 5 | 5 | 15 |
+| Writing | Writing | 5 | 5 | 5 | 5 | 5 | 10 |
+| **Total** | | **90** | **90** | **90** | **90** | **90** | **90** |
 
 Duolingo is an optional bonus block at Stages 0–2 and never counts towards the goal.
 
@@ -180,7 +197,7 @@ Native writers do not think in strokes. They think in parts their hand has writt
 
 ### What to learn
 
-The site ships about 580 high-frequency words in 16 topics, tagged level 1–3 (roughly old HSK 1–3): greetings, people and family, numbers and measure words, time, food, places, transport, home and routine, study and work, shopping, health, weather, hobbies, feelings, core verbs, and grammar words. "Today's words" always adds the most frequent words you have not met yet.
+The site ships about 890 words in 19 topics, tagged level 1–4. Levels 1–3 are high-frequency everyday words (roughly old HSK 1–3). Level 4 is the vocabulary for your goal: **living in China** (renting, bills, deliveries, the doctor, the bank), **office and teamwork** (meetings, deadlines, reports, asking for help), and **software and IT** (接口, 数据库, 部署, 测试, 上线, 需求). "Today's words" adds the most frequent words you have not met yet, and moves on to level 4 from Stage 3.
 
 Grammar is mostly word order and a few small words. The Sentence patterns page has about 50 patterns by stage (是, 有, 在, 了, 过, 着, 比, 把, 被, 的/得/地, complements, 虽然…但是 and more), each with examples to listen to and shadow.
 
@@ -225,7 +242,7 @@ The site has 24 survival phrases and about 75 pattern sentences to shadow, recor
 3. Re-listen to the audio only (walking, chores) over the next days.
 4. Shadow one minute of it.
 
-Aim for 70–90% understood. A rough target is **300 hours of understandable Chinese by month 12**; that, more than anything, decides your listening level.
+Aim for 70–90% understood. The listening targets are **180 hours by the end of Stage 2 and 600 hours by Work-ready**; that, more than anything, decides whether you can follow a meeting.
 
 ### What to watch, and why
 
@@ -292,13 +309,27 @@ One short piece a day, from a prompt matched to your stage (the site rotates the
 
 ---
 
-## 8. What to do with Duolingo
+## 8. Chinese for work and daily life
+
+The **Work & life** page holds what a textbook skips:
+
+- **Scenes**: short dialogues for a taxi, a parcel, renting a flat, the doctor, your first day, a stand-up, team chat, an incident, a weekly report, a code review and an interview. Read each one, then **role-play** it: the app says the other person's lines and you say yours aloud before you check. Then play the other part, and change the details to fit your real job.
+- **Phrases**: ready-made sentences for stand-ups, meetings, asking for help, code review, work chat, small talk, home, the doctor, money and food.
+- **Tech talk**: how engineers really speak, with English terms inside Chinese sentences (修bug, 提PR, 看一下log, 上线, 回滚).
+- **Interview**: common interview questions to answer aloud and record.
+- **Career steps**: a self-introduction, explaining your stack, a project pitch, weekly reports, reading Chinese docs, practising problems on LeetCode China, a Chinese CV, mock interviews, tech talks.
+
+From Stage 3, move real work into Chinese: read docs and blogs on 掘金 Juejin and the Chinese MDN, watch tech talks on Bilibili, and write your own work notes in Chinese.
+
+---
+
+## 9. What to do with Duolingo
 
 Keep it as a 5–10 minute bonus at Stages 0–2 if you enjoy it, for the habit. Never count it as your session. Drop it when the graded readers and stories feel more useful, usually during Stage 2.
 
 ---
 
-## 9. Every day versus long term
+## 10. Every day versus long term
 
 **Every day (the site's Today page):**
 
@@ -311,9 +342,10 @@ Keep it as a 5–10 minute bonus at Stages 0–2 if you enjoy it, for the habit.
 
 **Long term (check monthly):**
 
-- Move through the six stages by passing their exit checks.
+- Check the **Goal & path** page: are you ahead of plan, on track, or behind? Is the arrival month moving closer?
+- Move through the stages by passing their checks.
 - **Monthly self-test** on the 1st: a 2-minute recorded monologue, the tone pair quiz, your word count. Compare with last month.
-- **Track input hours**: about 300 hours of understandable Chinese by month 12.
+- **Track hours by skill**: listening should be the largest share. Log practice outside the site so it counts.
 - **Tutors from month 2.**
 - **Shift the ratio**: Stages 0–1 are about 60% study and 40% input; by Stage 3 flip it to 30% study and 70% input and conversation.
 - **Move life into Chinese** from Stage 3: YouTube, recipes, games, phone language.
@@ -329,3 +361,5 @@ Keep it as a 5–10 minute bonus at Stages 0–2 if you enjoy it, for the habit.
 - Duolingo Score and its CEFR bands: https://blog.duolingo.com
 - US Foreign Service Institute, language learning timelines: https://www.state.gov
 - Hanzi Writer (stroke animation and quizzes): https://hanziwriter.org
+- audio-cmn, recordings of Mandarin syllables and words (CC BY-SA): https://github.com/hugolpz/audio-cmn
+- HSK 3.0 levels and CEFR comparisons, Chinese Testing International: https://www.chinesetest.cn

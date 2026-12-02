@@ -1,5 +1,5 @@
 /* High-frequency vocabulary, organised by topic.
-   Level 1 ≈ old HSK 1, level 2 ≈ old HSK 2, level 3 ≈ old HSK 3.
+   Level 1 ≈ old HSK 1, level 2 ≈ old HSK 2, level 3 ≈ old HSK 3, level 4 = work, IT and life-in-China words (about HSK 4–5).
    Format per line: hanzi | pinyin | meaning | level */
 (function (XE) {
   function T(id, en, zh, raw) {
@@ -372,6 +372,320 @@
 开始|kāishǐ|to begin|2
 结束|jiéshù|to end|3
 准备|zhǔnbèi|to prepare|2
+`),
+    T('life', 'Living in China', '生活', `
+房子|fángzi|house; flat|2
+楼上|lóushàng|upstairs|2
+楼下|lóuxià|downstairs|2
+火车站|huǒchēzhàn|railway station|2
+辣|là|spicy|2
+微信|Wēixìn|WeChat|2
+租|zū|to rent|3
+房租|fángzū|rent (money)|3
+房东|fángdōng|landlord|3
+押金|yājīn|deposit|3
+合同|hétong|contract|3
+签|qiān|to sign|3
+小区|xiǎoqū|residential compound|3
+搬家|bānjiā|to move house|3
+厨房|chúfáng|kitchen|3
+卧室|wòshì|bedroom|3
+客厅|kètīng|living room|3
+卫生间|wèishēngjiān|bathroom|3
+家具|jiājù|furniture|3
+洗衣机|xǐyījī|washing machine|3
+钥匙|yàoshi|key|3
+锁|suǒ|lock; to lock|3
+修|xiū|to repair; to fix|3
+垃圾|lājī|rubbish|3
+快递|kuàidì|courier; parcel delivery|3
+外卖|wàimài|takeaway; food delivery|3
+地址|dìzhǐ|address|3
+取|qǔ|to collect; to take out|3
+寄|jì|to post; to send|3
+手机号|shǒujīhào|mobile number|3
+二维码|èrwéimǎ|QR code|3
+扫码|sǎomǎ|to scan a QR code|3
+支付宝|Zhīfùbǎo|Alipay|3
+现金|xiànjīn|cash|3
+银行卡|yínhángkǎ|bank card|3
+密码|mìmǎ|password; PIN|3
+电话卡|diànhuàkǎ|SIM card|3
+无线网|wúxiànwǎng|wifi|3
+身份证|shēnfènzhèng|ID card|3
+签证|qiānzhèng|visa|3
+排队|páiduì|to queue|3
+看病|kànbìng|to see a doctor|3
+药店|yàodiàn|pharmacy|3
+咳嗽|késou|to cough|3
+口罩|kǒuzhào|face mask|3
+打车|dǎchē|to take a taxi|3
+高铁|gāotiě|high-speed rail|3
+堵车|dǔchē|traffic jam|3
+菜市场|càishìchǎng|food market|3
+打折|dǎzhé|to give a discount|3
+份|fèn|portion; copy (of a document)|3
+推荐|tuījiàn|to recommend|3
+微辣|wēilà|mildly spicy|3
+打包|dǎbāo|to pack up (leftovers); to take away|3
+买单|mǎidān|to pay the bill|3
+请客|qǐngkè|to treat (pay for others)|3
+零钱|língqián|small change|3
+退|tuì|to return; to refund|3
+健身房|jiànshēnfáng|gym|3
+理发|lǐfà|to get a haircut|3
+安全|ānquán|safe; safety|3
+危险|wēixiǎn|dangerous|3
+警察|jǐngchá|police|3
+中介|zhōngjiè|agent; agency|4
+物业|wùyè|property management|4
+水电费|shuǐdiànfèi|water and electricity bills|4
+维修|wéixiū|to repair; maintenance|4
+热水器|rèshuǐqì|water heater|4
+停电|tíngdiàn|power cut|4
+垃圾分类|lājī fēnlèi|rubbish sorting|4
+包裹|bāoguǒ|parcel|4
+支付|zhīfù|to pay (online)|4
+账户|zhànghù|account (bank)|4
+转账|zhuǎnzhàng|to transfer money|4
+充值|chōngzhí|to top up|4
+流量|liúliàng|mobile data; traffic|4
+居留许可|jūliú xǔkě|residence permit|4
+派出所|pàichūsuǒ|local police station|4
+登记|dēngjì|to register|4
+挂号|guàhào|to register (at a hospital)|4
+预约|yùyuē|to make an appointment|4
+过敏|guòmǐn|allergy; to be allergic|4
+打针|dǎzhēn|to have an injection|4
+急诊|jízhěn|emergency department|4
+保险|bǎoxiǎn|insurance|4
+社保|shèbǎo|social insurance|4
+导航|dǎoháng|navigation|4
+预订|yùdìng|to book; to reserve|4
+发票|fāpiào|receipt; invoice (fapiao)|4
+退货|tuìhuò|to return goods|4
+`),
+    T('office', 'Office & teamwork', '职场', `
+下班|xiàbān|to finish work|2
+加班|jiābān|to work overtime|3
+开会|kāihuì|to have a meeting|3
+会议室|huìyìshì|meeting room|3
+老板|lǎobǎn|boss|3
+工资|gōngzī|salary; wages|3
+计划|jìhuà|plan; to plan|3
+邮件|yóujiàn|email|3
+收到|shōudào|to receive; got it|3
+有空|yǒukòng|to be free; to have time|3
+麻烦|máfan|trouble; to trouble (someone)|3
+辛苦了|xīnkǔ le|thanks for your hard work|3
+领导|lǐngdǎo|leader; boss; to lead|4
+团队|tuánduì|team|4
+部门|bùmén|department|4
+项目|xiàngmù|project|4
+任务|rènwu|task|4
+安排|ānpái|to arrange; arrangement|4
+进度|jìndù|progress; schedule|4
+负责|fùzé|to be responsible for|4
+讨论|tǎolùn|to discuss|4
+沟通|gōutōng|to communicate|4
+反馈|fǎnkuì|feedback|4
+建议|jiànyì|suggestion; to suggest|4
+意见|yìjiàn|opinion; objection|4
+确认|quèrèn|to confirm|4
+通知|tōngzhī|to notify; notice|4
+报告|bàogào|report|4
+汇报|huìbào|to report (to a manager)|4
+周报|zhōubào|weekly report|4
+总结|zǒngjié|to sum up; summary|4
+复盘|fùpán|to review afterwards; retrospective|4
+目标|mùbiāo|goal; target|4
+效率|xiàolǜ|efficiency|4
+质量|zhìliàng|quality|4
+截止日期|jiézhǐ rìqī|deadline|4
+来不及|láibují|not enough time; too late|4
+优先级|yōuxiānjí|priority|4
+排期|páiqī|to schedule (work)|4
+延期|yánqī|to postpone; delay|4
+风险|fēngxiǎn|risk|4
+预算|yùsuàn|budget|4
+成本|chéngběn|cost|4
+同步|tóngbù|to sync; to keep (someone) updated|4
+对齐|duìqí|to align; to get on the same page|4
+跟进|gēnjìn|to follow up|4
+推进|tuījìn|to push forward|4
+协调|xiétiáo|to coordinate|4
+支持|zhīchí|to support|4
+配合|pèihé|to work with; to cooperate|4
+合作|hézuò|to cooperate; cooperation|4
+请教|qǐngjiào|to ask (someone) for advice|4
+抄送|chāosòng|to cc (an email)|4
+回复|huífù|to reply|4
+客户|kèhù|client; customer|4
+产品|chǎnpǐn|product|4
+产品经理|chǎnpǐn jīnglǐ|product manager|4
+需求|xūqiú|requirement; demand|4
+用户|yònghù|user|4
+方案|fāng'àn|plan; solution|4
+流程|liúchéng|process; workflow|4
+文档|wéndàng|document; docs|4
+面试|miànshì|job interview|4
+简历|jiǎnlì|CV; résumé|4
+招聘|zhāopìn|to recruit; hiring|4
+入职|rùzhí|to join a company|4
+离职|lízhí|to leave a job|4
+跳槽|tiàocáo|to change jobs|4
+实习|shíxí|internship; to intern|4
+经验|jīngyàn|experience|4
+能力|nénglì|ability|4
+专业|zhuānyè|major (subject); professional|4
+培训|péixùn|training|4
+考核|kǎohé|assessment; review|4
+绩效|jìxiào|performance (rating)|4
+晋升|jìnshēng|promotion|4
+年终奖|niánzhōngjiǎng|year-end bonus|4
+打卡|dǎkǎ|to clock in|4
+工位|gōngwèi|desk; workstation|4
+日程|rìchéng|schedule; agenda|4
+出差|chūchāi|to go on a business trip|4
+远程办公|yuǎnchéng bàngōng|remote work|4
+`),
+    T('tech', 'Software & IT', '技术', `
+软件|ruǎnjiàn|software|3
+程序|chéngxù|program|3
+程序员|chéngxùyuán|programmer|3
+工程师|gōngchéngshī|engineer|3
+网站|wǎngzhàn|website|3
+网页|wǎngyè|web page|3
+下载|xiàzài|to download|3
+文件|wénjiàn|file; document|3
+键盘|jiànpán|keyboard|3
+鼠标|shǔbiāo|mouse (computer)|3
+屏幕|píngmù|screen|3
+卡|kǎ|to lag; to freeze; card|3
+云|yún|cloud|3
+软件工程师|ruǎnjiàn gōngchéngshī|software engineer|4
+硬件|yìngjiàn|hardware|4
+前端|qiánduān|front end|4
+后端|hòuduān|back end|4
+全栈|quánzhàn|full stack|4
+开发|kāifā|to develop; development|4
+测试|cèshì|to test; testing; QA|4
+运维|yùnwéi|operations (ops)|4
+架构|jiàgòu|architecture|4
+技术|jìshù|technology; technical skill|4
+技术栈|jìshùzhàn|tech stack|4
+代码|dàimǎ|code|4
+写代码|xiě dàimǎ|to write code|4
+编程|biānchéng|programming|4
+编程语言|biānchéng yǔyán|programming language|4
+函数|hánshù|function|4
+变量|biànliàng|variable|4
+参数|cānshù|parameter; argument|4
+返回值|fǎnhuízhí|return value|4
+对象|duìxiàng|object; partner|4
+接口|jiēkǒu|interface; API|4
+数组|shùzǔ|array|4
+字符串|zìfúchuàn|string|4
+算法|suànfǎ|algorithm|4
+数据|shùjù|data|4
+数据结构|shùjù jiégòu|data structure|4
+数据库|shùjùkù|database|4
+索引|suǒyǐn|index|4
+查询|cháxún|to query; to look up|4
+系统|xìtǒng|system|4
+服务器|fúwùqì|server|4
+客户端|kèhùduān|client (software)|4
+服务|fúwù|service|4
+请求|qǐngqiú|request; to request|4
+响应|xiǎngyìng|response; to respond|4
+网络|wǎngluò|network|4
+互联网|hùliánwǎng|the internet|4
+浏览器|liúlǎnqì|browser|4
+应用|yìngyòng|app; application; to apply|4
+小程序|xiǎochéngxù|mini program (inside WeChat)|4
+框架|kuàngjià|framework|4
+版本|bǎnběn|version|4
+更新|gēngxīn|to update|4
+升级|shēngjí|to upgrade|4
+安装|ānzhuāng|to install|4
+上传|shàngchuán|to upload|4
+登录|dēnglù|to log in|4
+注册|zhùcè|to sign up; to register|4
+账号|zhànghào|account (login)|4
+权限|quánxiàn|permission; access rights|4
+配置|pèizhì|configuration; to configure|4
+部署|bùshǔ|to deploy|4
+上线|shàngxiàn|to go live; to launch|4
+发布|fābù|to release; to publish|4
+回滚|huígǔn|to roll back|4
+线上|xiànshàng|online; in production|4
+测试环境|cèshì huánjìng|test environment|4
+生产环境|shēngchǎn huánjìng|production environment|4
+报错|bàocuò|to throw an error|4
+错误|cuòwù|error; mistake|4
+异常|yìcháng|exception; abnormal|4
+日志|rìzhì|log|4
+调试|tiáoshì|to debug|4
+修复|xiūfù|to fix; to repair|4
+漏洞|lòudòng|vulnerability; loophole|4
+崩溃|bēngkuì|to crash|4
+性能|xìngnéng|performance|4
+优化|yōuhuà|to optimise|4
+内存|nèicún|memory (RAM)|4
+缓存|huǎncún|cache|4
+并发|bìngfā|concurrency|4
+线程|xiànchéng|thread|4
+进程|jìnchéng|process|4
+超时|chāoshí|to time out|4
+稳定|wěndìng|stable|4
+加密|jiāmì|to encrypt|4
+设计|shèjì|design; to design|4
+功能|gōngnéng|function; feature|4
+模块|mókuài|module|4
+组件|zǔjiàn|component|4
+页面|yèmiàn|page (web)|4
+按钮|ànniǔ|button|4
+界面|jièmiàn|interface (UI)|4
+用户体验|yònghù tǐyàn|user experience|4
+提交|tíjiāo|to submit; to commit|4
+合并|hébìng|to merge|4
+分支|fēnzhī|branch|4
+冲突|chōngtū|conflict|4
+代码审查|dàimǎ shěnchá|code review|4
+仓库|cāngkù|repository; warehouse|4
+开源|kāiyuán|open source|4
+注释|zhùshì|comment (in code)|4
+重构|chónggòu|to refactor|4
+单元测试|dānyuán cèshì|unit test|4
+测试用例|cèshì yònglì|test case|4
+自动化|zìdònghuà|automation|4
+脚本|jiǎoběn|script|4
+命令行|mìnglìngháng|command line|4
+终端|zhōngduān|terminal|4
+容器|róngqì|container|4
+云服务|yún fúwù|cloud service|4
+人工智能|réngōng zhìnéng|artificial intelligence|4
+模型|móxíng|model|4
+大模型|dàmóxíng|large language model|4
+机器学习|jīqì xuéxí|machine learning|4
+显示器|xiǎnshìqì|monitor|4
+文件夹|wénjiànjiā|folder|4
+复制|fùzhì|to copy|4
+粘贴|zhāntiē|to paste|4
+删除|shānchú|to delete|4
+保存|bǎocún|to save|4
+备份|bèifèn|backup; to back up|4
+搜索|sōusuǒ|to search|4
+输入|shūrù|to input; to type in|4
+输出|shūchū|output|4
+运行|yùnxíng|to run (a program)|4
+启动|qǐdòng|to start up; to launch|4
+关闭|guānbì|to close; to shut down|4
+重启|chóngqǐ|to restart|4
+连接|liánjiē|to connect; connection|4
+信号|xìnhào|signal|4
+大厂|dàchǎng|big tech company|4
+创业公司|chuàngyè gōngsī|start-up|4
 `),
     T('shop', 'Shopping & money', '买东西', `
 买|mǎi|to buy|1

@@ -136,9 +136,10 @@
         : '<p class="muted">No study days yet. Tick a block on the Today page and it shows up here.</p>') + '</section>' +
 
       '<section class="section" aria-labelledby="h-past"><h2 class="h" id="h-past">Log a past day</h2>' +
-        '<p class="small muted measure">Studied but forgot to log it? Add the minutes here. This sets the total for that day.</p>' +
+        '<p class="small muted measure">Studied but forgot to log it? Pick a skill to add the minutes to that day\'s hours for that skill. Leave it on "Whole day" to set the day\'s total instead.</p>' +
         '<form class="form-grid" data-past style="align-items:end">' +
           '<label class="field">Date<input type="date" name="date" required max="' + U.today() + '" value="' + U.addDays(U.today(), -1) + '"></label>' +
+          '<label class="field">Skill<select name="skill"><option value="">Whole day (total)</option>' + XE.goal.SKILLS.map(function (k) { return '<option value="' + k + '">' + U.esc(D.skills[k].en) + '</option>'; }).join('') + '</select></label>' +
           '<label class="field">Minutes<input type="number" name="min" min="0" max="900" required></label>' +
           '<label class="field">Note<input type="text" name="note" maxlength="200"></label>' +
           '<div><button class="btn" type="submit">Save day</button></div>' +
@@ -209,14 +210,35 @@
     }).join('');
   }
 
+  var soundResult = { rec: null, voice: null };
+  function soundHtml() {
+    var st = SP.status();
+    function res(v) { return v == null ? '<span class="muted">Not tested</span>' : v === 'ok' ? '<span class="ok-text">Played. If you heard it, it works.</span>' : v === 'busy' ? '<span class="muted">Playing…</span>' : '<span class="warn-text">No sound came through.</span>'; }
+    return '<div class="sc-row"><div><b>Recordings</b><span class="small muted">' + st.words.toLocaleString('en') + ' words and ' + st.syllables.toLocaleString('en') + ' syllables, loaded from cdn.jsdelivr.net when played.</span></div>' +
+        '<button class="btn sm" type="button" data-act="test-rec">Play 学习</button><span data-res="rec">' + res(soundResult.rec) + '</span></div>' +
+      '<div class="sc-row"><div><b>Browser voice</b><span class="small muted">' + (st.voice ? U.esc(st.voice.name) + ' (' + U.esc(st.voice.lang) + ')' : st.supported ? 'No Chinese voice in this browser.' : 'This browser has no speech voice.') + '</span></div>' +
+        '<button class="btn sm" type="button" data-act="test-voice"' + (st.supported ? '' : ' disabled') + '>Play a sentence</button><span data-res="voice">' + res(soundResult.voice) + '</span></div>' +
+      (st.voice ? '' : '<details class="small" style="margin-top:8px"><summary>How to add a Chinese voice</summary><ul style="margin:8px 0 0;padding-left:1.2em">' +
+        '<li>Windows: Settings → Time &amp; language → Speech → Add voices → Chinese (Simplified, China). Restart the browser.</li>' +
+        '<li>Mac: System Settings → Accessibility → Spoken Content → System voice → Manage voices → Chinese (Mandarin, China).</li>' +
+        '<li>Android: Settings → Text-to-speech → install Chinese voice data. iPhone: Settings → Accessibility → Spoken Content → Voices → Chinese.</li>' +
+        '<li>Microsoft Edge has natural Chinese voices built in.</li></ul></details>') +
+      '<p class="small muted" style="margin-top:6px">No sound at all? Check the tab is not muted and the device volume is up.</p>';
+  }
+  function paintSound() { var el = U.$('[data-sound]', root); if (el) el.innerHTML = soundHtml(); }
+
   function settingsTab() {
     var p = S.state.profile;
     return '<div class="stack" style="max-width:820px">' +
-      '<section aria-labelledby="h-voice"><h2 class="h" id="h-voice">Voice</h2><div class="form-grid">' +
+      '<section aria-labelledby="h-voice"><h2 class="h" id="h-voice">Sound</h2>' +
+        '<p class="small muted measure">Words and single syllables play recordings of native speakers. Sentences use your browser\'s Chinese voice, or the recordings word by word when there is no voice.</p>' +
+        '<div class="sound-check" data-sound>' + soundHtml() + '</div>' +
+        '<div class="form-grid" style="margin-top:16px">' +
+        '<label class="field">Sound source<select data-set="audio">' +
+          [['auto', 'Automatic (recordings for words, voice for sentences)'], ['recordings', 'Recordings only (word by word)'], ['voice', 'Browser voice only']].map(function (o) { return '<option value="' + o[0] + '"' + (SP.mode() === o[0] ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select></label>' +
         '<label class="field">Chinese voice<select data-set="voiceURI">' + voiceOptions() + '</select></label>' +
-        '<label class="field">Speed <output data-rate-out>' + p.rate + '</output><input type="range" min="0.5" max="1.1" step="0.05" value="' + p.rate + '" data-set="rate"></label>' +
-        '<div style="align-self:end"><button class="btn" type="button" data-say="你好，欢迎你来学习中文。">Test voice</button></div>' +
-      '</div>' + (SP.zh.length ? '' : '<p class="small muted" style="margin-top:8px">No Chinese voice found. On Windows: Settings → Time &amp; language → Speech → Add voices → Chinese (Simplified, China), then reload.</p>') + '</section>' +
+        '<label class="field">Voice speed <output data-rate-out>' + p.rate + '</output><input type="range" min="0.5" max="1.1" step="0.05" value="' + p.rate + '" data-set="rate"></label>' +
+      '</div></section>' +
 
       '<section class="section" aria-labelledby="h-disp"><h2 class="h" id="h-disp">Display and review</h2><div class="stack">' +
         '<label class="check-row"><input type="checkbox" data-set="toneColors"' + (p.toneColors !== false ? ' checked' : '') + '> <span>Colour characters and pinyin by tone: ' +
@@ -230,7 +252,7 @@
         '<label class="field">New characters a day<input type="number" min="0" max="20" value="' + p.newChars + '" data-set="newChars"></label>' +
         '<label class="field">New review cards a day<span class="hint">Caps how fast added words enter review</span><input type="number" min="0" max="100" value="' + p.newCardsPerDay + '" data-set="newCardsPerDay"></label>' +
         '<label class="field">Start date<span class="hint">Day 1 of this plan</span><input type="date" max="' + U.today() + '" value="' + U.esc(p.startDate) + '" data-set="startDate"></label>' +
-      '</div><p class="small muted" style="margin-top:10px">Stage is set on the <a href="#/roadmap">Roadmap</a>; daily time on the <a href="#/plan">Daily plan</a>.</p></section>' +
+      '</div><p class="small muted" style="margin-top:10px">Stage is set on the <a href="#/path">Goal &amp; path</a> page; daily time on the <a href="#/plan">Daily plan</a>.</p></section>' +
 
       '<section class="section danger-zone" aria-labelledby="h-reset"><h2 class="h" id="h-reset" style="font-size:var(--s1)">Erase everything</h2>' +
         '<p class="small">Deletes all progress in this browser. Download a backup first. It does not touch a GitHub copy.</p>' +
@@ -267,7 +289,7 @@
 
     onResize = U.debounce(function () { if (tab === 'history') paintChart(); }, 150);
     window.addEventListener('resize', onResize);
-    onVoices = function () { var s = U.$('select[data-set="voiceURI"]', root); if (s) s.innerHTML = voiceOptions(); };
+    onVoices = function () { var s = U.$('select[data-set="voiceURI"]', root); if (s) s.innerHTML = voiceOptions(); paintSound(); };
     document.addEventListener('xe:voices', onVoices);
 
     main.addEventListener('mouseover', function (e) { var g = e.target.closest && e.target.closest('.chart .col'); if (g) showTip(g); });
@@ -279,6 +301,12 @@
       if (!a) return;
       var act = a.getAttribute('data-act');
       if (act === 'all') { showAll = !showAll; paint(); return; }
+      if (act === 'test-rec' || act === 'test-voice') {
+        var which = act === 'test-rec' ? 'rec' : 'voice';
+        soundResult[which] = 'busy'; paintSound();
+        (which === 'rec' ? SP.testRecording() : SP.testVoice()).then(function (res) { soundResult[which] = res === 'ok' ? 'ok' : 'fail'; paintSound(); });
+        return;
+      }
       if (act === 'export') {
         S.state.backup.lastExport = new Date().toISOString();
         S.save({ keepTime: true });
@@ -342,11 +370,16 @@
       if (f.hasAttribute('data-past')) {
         var k = String(fd.get('date') || ''), min = Math.round(Number(fd.get('min')));
         if (!/^\d{4}-\d{2}-\d{2}$/.test(k) || k > U.today() || isNaN(min) || min < 0) { U.toast('Check the date and minutes.'); return; }
-        var rec = S.day(k);
-        rec.manual = min;
-        var note = String(fd.get('note') || '').trim();
-        if (note) rec.note = note;
-        S.save();
+        var note = String(fd.get('note') || '').trim(), skill = String(fd.get('skill') || '');
+        if (skill) {
+          if (min < 1) { U.toast('Enter at least 1 minute.'); return; }
+          L.addExtra(k, skill, min, note);
+        } else {
+          var rec = S.day(k);
+          rec.manual = min;
+          if (note) rec.note = note;
+          S.save();
+        }
         paint();
         U.toast('Saved ' + U.hours(min) + ' for ' + U.fmtShort(k) + '.');
       }

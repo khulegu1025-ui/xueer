@@ -70,7 +70,7 @@
         '<p><a href="#/plan">See the daily plan</a></p></div>' +
       '<div><h3 class="h">Long-term strategy</h3><ul class="prose" style="padding-left:1.2em">' +
         '<li>Move through six stages with clear exit checks</li><li>Tutor sessions from month two</li><li>A monthly recording to hear your progress</li><li>Shift from study to input and conversation as you grow</li><li>Duolingo stays a 5-minute bonus, never the session</li><li>Back up every Sunday</li></ul>' +
-        '<p><a href="#/roadmap">See the roadmap</a></p></div>' +
+        '<p><a href="#/path">See the goal and path</a></p></div>' +
     '</div>' +
 
     '<section class="section" aria-labelledby="h-place"><h2 class="h" id="h-place">Find your starting point</h2>' +

@@ -12,7 +12,9 @@
       profile: {
         setup: false, startDate: U.today(), stage: 0, intensity: 'standard',
         newWords: 10, newChars: 5, newCardsPerDay: 20, production: false,
-        toneColors: true, voiceURI: '', rate: 0.85, autoplay: true, autoSync: false
+        toneColors: true, voiceURI: '', rate: 0.85, autoplay: true, autoSync: false,
+        audio: 'auto',    // auto (recordings for words, voice for sentences) | recordings | voice
+        targetDate: ''    // optional date to be work-ready by
       },
       days: {},        // 'YYYY-MM-DD' -> day record
       cards: {},       // id -> review card
@@ -106,6 +108,13 @@
       ['reviews', 'newCards', 'shadow', 'reads', 'words'].forEach(function (f) { x[f] = Math.max(x[f] || 0, y[f] || 0); });
       x.chars = Array.from(new Set([].concat(x.chars || [], y.chars || [])));
       if (y.charQueue && !x.charQueue) x.charQueue = y.charQueue;
+      // Other practice: union by id; a removal on either side wins.
+      if (y.extra && y.extra.length) {
+        var ex = {};
+        (x.extra || []).forEach(function (e) { ex[e.id] = e; });
+        y.extra.forEach(function (e) { if (!ex[e.id]) ex[e.id] = e; else if (e.deleted) ex[e.id].deleted = true; });
+        x.extra = Object.keys(ex).map(function (id) { return ex[id]; });
+      }
     });
 
     Object.keys(b.cards || {}).forEach(function (id) {

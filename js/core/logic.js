@@ -19,16 +19,51 @@
     return L.tasks(stage, intensity).reduce(function (s, t) { return s + t.minutes; }, 0);
   };
 
+  /* Which skill each plan block trains. Used to count hours by skill. */
+  L.SKILL = { review: 'study', chars: 'study', words: 'study', sounds: 'speak', shadow: 'speak', scene: 'speak', speak: 'speak', listen: 'listen', read: 'read', write: 'write' };
+
+  function hasManual(rec) { return rec.manual != null && rec.manual !== ''; }
+  L.extras = function (rec) { return ((rec && rec.extra) || []).filter(function (x) { return !x.deleted; }); };
+
+  /* Minutes for a day: plan blocks ticked (or a manual total for days logged afterwards), plus other practice logged. */
   L.minutes = function (rec) {
     if (!rec) return 0;
-    if (rec.manual != null && rec.manual !== '') return Number(rec.manual) || 0;
     var m = 0;
-    Object.keys(rec.tasks || {}).forEach(function (k) { var v = rec.tasks[k]; if (typeof v === 'number') m += v; });
+    if (hasManual(rec)) m = Number(rec.manual) || 0;
+    else Object.keys(rec.tasks || {}).forEach(function (k) { var v = rec.tasks[k]; if (typeof v === 'number') m += v; });
+    L.extras(rec).forEach(function (x) { m += Number(x.min) || 0; });
     return m;
   };
 
+  /* Minutes for a day split by skill. A manual total has no split and counts as "other". */
+  L.skillMinutes = function (rec) {
+    var out = { listen: 0, speak: 0, read: 0, write: 0, study: 0, other: 0 };
+    if (!rec) return out;
+    if (hasManual(rec)) out.other += Number(rec.manual) || 0;
+    else Object.keys(rec.tasks || {}).forEach(function (k) {
+      var v = rec.tasks[k];
+      if (typeof v === 'number') out[L.SKILL[k] || 'other'] += v;
+    });
+    L.extras(rec).forEach(function (x) { out[out[x.skill] != null ? x.skill : 'other'] += Number(x.min) || 0; });
+    return out;
+  };
+
+  /* Practice outside the plan: a drama, a tutor lesson, reading at work. */
+  L.addExtra = function (key, skill, min, note) {
+    var rec = S.day(key);
+    rec.extra = rec.extra || [];
+    rec.extra.push({ id: U.uid(), skill: skill, min: min, note: note || '', at: new Date().toISOString() });
+    S.save();
+  };
+  L.removeExtra = function (key, id) {
+    var rec = S.state.days[key];
+    if (!rec || !rec.extra) return;
+    rec.extra.forEach(function (x) { if (x.id === id) x.deleted = true; });
+    S.save();
+  };
+
   L.active = function (rec) {
-    return !!rec && (L.minutes(rec) > 0 || rec.reviews > 0 || rec.shadow > 0 || (rec.chars && rec.chars.length > 0) || Object.keys(rec.tasks || {}).length > 0);
+    return !!rec && (L.minutes(rec) > 0 || rec.reviews > 0 || rec.shadow > 0 || (rec.chars && rec.chars.length > 0) || Object.keys(rec.tasks || {}).length > 0 || L.extras(rec).length > 0);
   };
 
   /* 0 = nothing, 1 = some study, 2 = goal met (80% of planned minutes). */
@@ -76,7 +111,8 @@
     return c || null;
   };
 
-  L.maxLevel = function (stage) { return stage === 0 ? 1 : 3; };
+  /* Highest word level offered as "today's words": level 4 (work, IT, life in China) from Stage 3. */
+  L.maxLevel = function (stage) { return [1, 3, 3, 4, 4, 4][stage] || 3; };
 
   L.nextWords = function (n) {
     var max = L.maxLevel(S.state.profile.stage);
@@ -124,7 +160,7 @@
     var seen = new Set();
     var groups = [{ name: 'Core characters', note: 'With parts and memory hooks', chars: [] }];
     D.core.forEach(function (c) { if (!seen.has(c.hz)) { seen.add(c.hz); groups[0].chars.push(c.hz); } });
-    [[1, 'Level 1 words'], [2, 'Level 2 words'], [3, 'Level 3 words'], [9, 'Your own words']].forEach(function (g) {
+    [[1, 'Level 1 words'], [2, 'Level 2 words'], [3, 'Level 3 words'], [4, 'Level 4: work and life words'], [9, 'Your own words']].forEach(function (g) {
       var grp = { name: g[1], lv: g[0], chars: [] };
       L.allWords().filter(function (w) { return (w.lv || 9) === g[0]; }).forEach(function (w) {
         Array.from(w.hz).forEach(function (c) { if (U.isHan(c) && !seen.has(c)) { seen.add(c); grp.chars.push(c); } });

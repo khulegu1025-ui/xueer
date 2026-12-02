@@ -32,7 +32,7 @@
       var n = q.filter(L.isLearned).length;
       extra = n + ' of ' + q.length + ' learned: <span class="zh" lang="zh-CN">' + U.esc(q.join(' ')) + '</span>';
     }
-    if (t.id === 'sounds') { var nd = nextResetDay(); extra = nd ? 'Up next: day ' + nd.d + ', ' + U.esc(nd.title) + '.' : 'All 14 reset days done. Move to Stage 1 on the roadmap.'; }
+    if (t.id === 'sounds') { var nd = nextResetDay(); extra = nd ? 'Up next: day ' + nd.d + ', ' + U.esc(nd.title) + '.' : 'All 14 reset days done. Move to Stage 1 on Goal & path.'; }
     if (t.id === 'shadow') extra = U.plural(rec.shadow || 0, 'recording') + ' today.';
     if (t.id === 'read' && rec.reads) extra = U.plural(rec.reads, 'text') + ' read today.';
 
@@ -113,6 +113,38 @@
     return '';
   }
 
+  /* The destination, always one click away. */
+  function goalHtml() {
+    var G = XE.goal, snap = G.snapshot(), ov = G.overall(snap), st = G.status(snap), stage = L.stage();
+    var eta = G.dateFor(D.destination.hours, snap.h.total, G.rate().perDay);
+    var next = D.stages[Math.min(stage.id + 1, D.stages.length - 1)];
+    return '<a class="goal-strip" href="#/path" aria-label="Goal and path: ' + Math.floor(ov.pct) + '% of the way to working in Mandarin">' +
+      '<span class="gs-pct"><b>' + (ov.pct < 10 ? ov.pct.toFixed(1) : Math.floor(ov.pct)) + '</b>%</span>' +
+      '<span class="gs-text"><span class="gs-goal"><span lang="zh-CN">' + U.esc(D.destination.zh) + '</span> Work and live in Mandarin</span>' +
+        '<span class="gs-sub">Stage ' + stage.id + ': ' + U.esc(stage.en) + ', ' + G.fmtHours(snap.h.total) + ' of ' + stage.hours + ' hours. Next: ' + U.esc(next.en) + '. Work-ready around ' + U.esc(G.fmtMonth(eta)) + '.</span></span>' +
+      '<span class="pill ' + st.key + '">' + U.esc(st.label) + '</span></a>';
+  }
+
+  function extraListHtml() {
+    var list = L.extras(S.state.days[U.today()]);
+    if (!list.length) return '<p class="small muted">Nothing logged yet today. A drama episode, a tutor lesson, a meeting held in Chinese: log it here and it counts towards your hours.</p>';
+    return '<ul class="extra-list">' + list.map(function (x) {
+      return '<li><span class="skill-tag ' + U.esc(x.skill) + '">' + U.esc((D.skills[x.skill] || { en: 'Other' }).en) + '</span><b>' + Number(x.min) + ' min</b><span class="muted">' + U.esc(x.note || '') + '</span>' +
+        '<button class="btn sm quiet" type="button" data-unextra="' + U.esc(x.id) + '" aria-label="Remove ' + Number(x.min) + ' minutes of ' + U.esc(x.skill) + '">Remove</button></li>';
+    }).join('') + '</ul>';
+  }
+
+  function extraHtml() {
+    return '<section class="section" aria-labelledby="h-extra"><h2 class="h" id="h-extra">Other practice today</h2>' +
+      '<div data-extra-list>' + extraListHtml() + '</div>' +
+      '<form class="extra-form" data-extra>' +
+        '<label class="field">Skill<select name="skill">' + XE.goal.SKILLS.map(function (k) { return '<option value="' + k + '">' + U.esc(D.skills[k].en) + '</option>'; }).join('') + '</select></label>' +
+        '<label class="field">Minutes<input type="number" name="min" min="1" max="600" inputmode="numeric" required placeholder="30"></label>' +
+        '<label class="field grow">What you did<input type="text" name="note" maxlength="120" placeholder="e.g. 2 episodes of 漫长的季节 with Chinese subtitles"></label>' +
+        '<button class="btn sm" type="submit">Log practice</button>' +
+      '</form></section>';
+  }
+
   function drawCharacter() {
     var pad = U.$('#cotd-pad', root);
     if (!pad || !window.HanziWriter) return;
@@ -137,7 +169,7 @@
     var sub = U.esc(U.fmtDate(U.today())) + '. Day ' + L.dayNumber() + ' of your plan, Stage ' + stage.id + ': ' + U.esc(stage.en) + '.';
     var rec = S.day();
 
-    main.innerHTML = U.pageHead('今天', 'Today', sub) + bannerHtml() +
+    main.innerHTML = U.pageHead('今天', 'Today', sub) + bannerHtml() + '<div data-goal>' + goalHtml() + '</div>' +
       '<div class="today-top">' +
         '<div class="cotd">' +
           '<div class="cotd-pad mzg" id="cotd-pad" data-c="' + U.esc(c) + '" role="img" aria-label="Stroke order of ' + U.esc(c) + '" title="Click to replay"></div>' +
@@ -154,7 +186,7 @@
           '<label class="field">Minutes today<span class="hint">Counted from ticked tasks. Type a number to override.</span><input type="number" min="0" max="900" inputmode="numeric" data-manual placeholder="' + L.minutes(Object.assign({}, rec, { manual: null })) + '" value="' + (rec.manual != null ? U.esc(rec.manual) : '') + '"></label>' +
           '<label class="field" style="grid-column: span 2">Note for today<span class="hint">What you watched, what was hard, what clicked.</span><textarea rows="2" data-note>' + U.esc(rec.note || '') + '</textarea></label>' +
         '</div>' +
-      '</section>' +
+      '</section>' + extraHtml() +
       '<section class="section" aria-labelledby="h-wall"><h2 class="h" id="h-wall">Practice sheet</h2>' + wallHtml() + '</section>' +
       '<section class="section" aria-labelledby="h-facts"><h2 class="h" id="h-facts">So far</h2>' + factsHtml() + '</section>';
 
@@ -171,12 +203,25 @@
         if (again) again.focus();
         return;
       }
+      var ux = e.target.closest('[data-unextra]');
+      if (ux) { L.removeExtra(U.today(), ux.getAttribute('data-unextra')); refresh(); var f = U.$('[data-extra] select', main); if (f) f.focus(); return; }
       if (e.target.closest('[data-act="add-words"]')) {
         var list = L.addTodayWords();
         if (!list.length) U.toast('No more words at this level. Add your own on the Vocabulary page.');
         else { L.markTask('words'); U.toast('Added ' + U.plural(list.length, 'word') + ' to review: ' + list.map(function (w) { return w.hz; }).join(' ')); }
         refresh();
       }
+    });
+
+    U.$('[data-extra]', main).addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(e.target), min = Math.round(Number(fd.get('min')) || 0);
+      if (min < 1 || min > 600) { U.toast('Enter minutes between 1 and 600.'); return; }
+      var skill = String(fd.get('skill'));
+      L.addExtra(U.today(), skill, min, String(fd.get('note') || '').trim());
+      e.target.reset(); U.$('select', e.target).value = skill;
+      refresh();
+      U.toast('Logged ' + min + ' min of ' + D.skills[skill].en.toLowerCase() + '.');
     });
 
     var saveNote = U.debounce(function (v) { S.day().note = v; S.save(); }, 500);
@@ -193,6 +238,8 @@
   function refresh() {
     U.$('[data-tasks]', root).innerHTML = tasksHtml();
     U.$('[data-progress]', root).innerHTML = progressHtml();
+    U.$('[data-goal]', root).innerHTML = goalHtml();
+    U.$('[data-extra-list]', root).innerHTML = extraListHtml();
     var wall = U.$('#h-wall', root).parentNode;
     wall.innerHTML = '<h2 class="h" id="h-wall">Practice sheet</h2>' + wallHtml();
     var facts = U.$('#h-facts', root).parentNode;

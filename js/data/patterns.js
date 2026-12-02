@@ -131,7 +131,28 @@
     P(4, '之所以 …，是因为 …', 'The reason … is that …', [
       ['我之所以学中文，是因为我喜欢中国文化。', 'Wǒ zhīsuǒyǐ xué Zhōngwén, shì yīnwèi wǒ xǐhuan Zhōngguó wénhuà.', 'The reason I study Chinese is that I love Chinese culture.']]),
     P(4, '何况', 'Let alone …', [
-      ['这个问题老师都不会，何况我呢？', 'Zhège wèntí lǎoshī dōu bú huì, hékuàng wǒ ne?', 'Even the teacher cannot solve this, let alone me.']])
+      ['这个问题老师都不会，何况我呢？', 'Zhège wèntí lǎoshī dōu bú huì, hékuàng wǒ ne?', 'Even the teacher cannot solve this, let alone me.']]),
+
+    // Patterns you will use at work
+    P(3, '把 A 改成 B', 'Change A into B. The 把 sentence you will say most often at work.', [
+      ['我把超时时间改成了五秒。', 'Wǒ bǎ chāoshí shíjiān gǎichéng le wǔ miǎo.', 'I changed the timeout to five seconds.'],
+      ['能不能把这个函数拆成两个？', 'Néng bu néng bǎ zhège hánshù chāichéng liǎng ge?', 'Could you split this function into two?']]),
+    P(3, '能不能 … ？', 'Could you …? The softest way to ask a colleague for something.', [
+      ['你能不能帮我看一下这个报错？', 'Nǐ néng bu néng bāng wǒ kàn yíxià zhège bàocuò?', 'Could you help me look at this error?']]),
+    P(3, '… 的话', 'If … (spoken). Put it at the end of the condition.', [
+      ['有问题的话，随时找我。', 'Yǒu wèntí dehuà, suíshí zhǎo wǒ.', 'If there are any problems, find me any time.']]),
+    P(3, '根据 …', 'According to; based on. Reports and specs use it constantly.', [
+      ['根据日志，问题是从昨天晚上开始的。', 'Gēnjù rìzhì, wèntí shì cóng zuótiān wǎnshang kāishǐ de.', 'According to the logs, the problem started last night.']]),
+    P(3, '由于 …，…', 'Because of … The written, formal "because" of reports and emails.', [
+      ['由于测试环境不稳定，上线时间推迟了一天。', 'Yóuyú cèshì huánjìng bù wěndìng, shàngxiàn shíjiān tuīchí le yì tiān.', 'Because the test environment was unstable, the release was pushed back a day.']]),
+    P(4, '为了 …，…', 'In order to … Purpose first, then what you did.', [
+      ['为了提高性能，我们加了一层缓存。', 'Wèile tígāo xìngnéng, wǒmen jiā le yì céng huǎncún.', 'To improve performance, we added a cache layer.']]),
+    P(4, '通过 …', 'By means of; through. How you got a result. Essential in interviews.', [
+      ['我们通过重构，把响应时间降到了两百毫秒。', 'Wǒmen tōngguò chónggòu, bǎ xiǎngyìng shíjiān jiàngdào le liǎngbǎi háomiǎo.', 'Through refactoring, we brought response time down to 200 milliseconds.']]),
+    P(4, '一旦 …，就 …', 'Once … (then …). For risks and consequences.', [
+      ['一旦数据库挂了，整个系统就不能用了。', 'Yídàn shùjùkù guà le, zhěnggè xìtǒng jiù bù néng yòng le.', 'Once the database goes down, the whole system is unusable.']]),
+    P(4, '建议 …', 'I suggest … In a review, suggest instead of reject.', [
+      ['我建议先加个开关，出问题可以马上关掉。', 'Wǒ jiànyì xiān jiā ge kāiguān, chū wèntí kěyǐ mǎshàng guāndiào.', 'I suggest adding a switch first, so we can turn it off at once if something goes wrong.']])
   ];
 
   /* Phrases for every conversation (Stage 0–1 shadowing). */

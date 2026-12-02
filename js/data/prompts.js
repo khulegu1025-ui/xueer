@@ -29,7 +29,9 @@
       { p: 'A past trip: where, with whom, how you got there.', hint: '是…的' },
       { p: 'Describe a photo on your phone in detail.', hint: '…着 / 左边 / 右边 / 中间' },
       { p: 'Advice for someone starting Chinese.', hint: '应该… / 如果…就… / 别…' },
-      { p: 'How has your Chinese changed since you started?', hint: '越来越… / 以前… 现在…' }
+      { p: 'How has your Chinese changed since you started?', hint: '越来越… / 以前… 现在…' },
+      { p: 'Your 1-minute work self-introduction: name, role, experience, what you build.', hint: '我叫… 我做了…年… 主要负责…' },
+      { p: 'A message to your landlord: something is broken. Ask when it can be fixed.', hint: '…坏了 / 什么时候能… / 麻烦您…' }
     ],
     3: [
       { p: 'Opinion (200 characters): apps or a teacher, which is better for learning Chinese?', hint: '对…来说 / 不但…而且…' },
@@ -37,18 +39,25 @@
       { p: 'Continue the story: 那天晚上，我的手机突然响了……', hint: 'Use 一…就…, 差点儿, 原来' },
       { p: 'A cultural difference you have noticed between your country and China.', hint: '…跟…不一样 / 比如…' },
       { p: 'A polite message asking to reschedule a meeting or class.', hint: '不好意思 / 能不能… / 改到…' },
-      { p: 'Your goals for the next 6 months and how you will reach them.', hint: '为了… / 只要…就…' }
+      { p: 'Your goals for the next 6 months and how you will reach them.', hint: '为了… / 只要…就…' },
+      { p: 'This week\'s weekly report (周报): what you did, problems, next week\'s plan.', hint: '本周完成了… / 遇到的问题 / 下周计划' },
+      { p: 'Describe a bug you fixed: the symptom, the cause, the fix (150 characters).', hint: '报错 / 原因是… / 把…改成…' },
+      { p: 'A chat message asking a busy colleague for help, politely.', hint: '打扰一下 / 方便吗 / 麻烦你了' }
     ],
     4: [
       { p: 'A 400-character review of a Chinese TV show or book.', hint: 'Plot, characters, what you liked, who should watch it.' },
       { p: 'Argue both sides of: "Social media makes people lonelier." Then conclude.', hint: '一方面…另一方面… / 总的来说' },
       { p: 'Rewrite a paragraph you read today in simpler words.', hint: 'Paraphrasing trains active vocabulary.' },
-      { p: 'Write a short speech for a friend\'s birthday or farewell.', hint: '祝你… / 希望… / 难忘' }
+      { p: 'Write a short speech for a friend\'s birthday or farewell.', hint: '祝你… / 希望… / 难忘' },
+      { p: 'Explain a project for an interview: the problem, your role, the solution, the result (300 characters).', hint: '负责 / 通过… / 把…从…降到…' },
+      { p: 'A code review comment: point out a problem politely and suggest a fix.', hint: '这里可能会… / 建议… / 你觉得呢？' },
+      { p: 'The summary at the top of your Chinese CV (简历), in 150 characters.', hint: '…年…经验 / 熟悉… / 负责过…' }
     ],
     5: [
       { p: 'An 800-character essay on a topic from a talk show you watched.', hint: 'Introduce, argue, counter-argue, conclude.' },
       { p: 'Translate a paragraph from your native language into Chinese, then compare with a teacher\'s version.', hint: 'Note every difference.' },
-      { p: 'A short story using 5 idioms (成语) you learned this month.', hint: 'Check each idiom\'s typical usage before writing.' }
+      { p: 'A short story using 5 idioms (成语) you learned this month.', hint: 'Check each idiom\'s typical usage before writing.' },
+      { p: 'A short design proposal (方案) for a feature, with trade-offs and risks.', hint: '背景 / 方案 / 优缺点 / 风险' }
     ]
   };
 })(window.XE);
