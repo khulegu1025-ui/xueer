@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>学而 Xué'ér: a daily Mandarin system</title>
+  <meta name="description" content="A personal Mandarin Chinese learning system: daily plan, characters, vocabulary review, speaking, reading, writing, and a progress log.">
+  <meta name="theme-color" content="#F6F7F3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#13171B" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='6' fill='%23B42B23'/%3E%3Crect x='9' y='9' width='46' height='46' rx='3' fill='none' stroke='%23fff' stroke-width='2'/%3E%3Ctext x='32' y='44' font-size='32' text-anchor='middle' fill='%23fff' font-family='KaiTi,serif'%3E学%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lxgw-wenkai-screen-webfont@1.7.0/lxgwwenkaigbscreen.css">
+  <link rel="stylesheet" href="css/styles.css">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src 'self' https://fonts.gstatic.com https://cdn.jsdelivr.net; connect-src 'self' https://api.github.com https://cdn.jsdelivr.net; img-src 'self' data:; media-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <script src="js/boot.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <button class="icon-btn menu-btn" type="button" aria-controls="rail" aria-expanded="false" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <a class="brand-mini" href="#/today"><span class="seal" lang="zh-CN">学</span> Xué'ér</a>
+    <a class="due-mini" href="#/review" data-due-badge hidden></a>
+  </header>
+
+  <div class="shell">
+    <aside class="rail" id="rail" aria-label="Main">
+      <a class="brand" href="#/today">
+        <span class="brand-seal" lang="zh-CN" aria-hidden="true"><span>学</span><span>而</span></span>
+        <span class="brand-text"><strong>Xué'ér</strong><span>learn, and practise often</span></span>
+      </a>
+      <nav class="nav">
+        <p class="nav-group">Plan</p>
+        <a href="#/today" data-nav="today"><span class="nz" lang="zh-CN">今天</span><span class="ne">Today</span></a>
+        <a href="#/start" data-nav="start"><span class="nz" lang="zh-CN">开始</span><span class="ne">Start here</span></a>
+        <a href="#/roadmap" data-nav="roadmap"><span class="nz" lang="zh-CN">路线</span><span class="ne">Roadmap</span></a>
+        <a href="#/plan" data-nav="plan"><span class="nz" lang="zh-CN">计划</span><span class="ne">Daily plan</span></a>
+        <p class="nav-group">Practice</p>
+        <a href="#/review" data-nav="review"><span class="nz" lang="zh-CN">复习</span><span class="ne">Review</span><span class="badge" data-due-badge hidden></span></a>
+        <a href="#/hanzi" data-nav="hanzi"><span class="nz" lang="zh-CN">汉字</span><span class="ne">Characters</span></a>
+        <a href="#/vocab" data-nav="vocab"><span class="nz" lang="zh-CN">词汇</span><span class="ne">Vocabulary</span></a>
+        <a href="#/speak" data-nav="speak"><span class="nz" lang="zh-CN">口语</span><span class="ne">Speaking &amp; listening</span></a>
+        <a href="#/read" data-nav="read"><span class="nz" lang="zh-CN">阅读</span><span class="ne">Reading</span></a>
+        <a href="#/write" data-nav="write"><span class="nz" lang="zh-CN">写作</span><span class="ne">Writing</span></a>
+        <p class="nav-group">Library</p>
+        <a href="#/resources" data-nav="resources"><span class="nz" lang="zh-CN">资源</span><span class="ne">Resources</span></a>
+        <a href="#/log" data-nav="log"><span class="nz" lang="zh-CN">记录</span><span class="ne">Log &amp; backup</span></a>
+      </nav>
+      <a class="save-state" href="#/log/backup" data-save-state></a>
+    </aside>
+    <div class="scrim" data-scrim hidden></div>
+
+    <main id="main" tabindex="-1"></main>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.7.3/dist/hanzi-writer.min.js" integrity="sha384-xd6VpwMU5AxPFzG/nyhXrW70SSR2usiUNV8RrA0wlOjYlCrZyzZC6JiR/mT51pm2" crossorigin="anonymous" defer></script>
+  <script src="js/data/vocab.js" defer></script>
+  <script src="js/data/hanzi.js" defer></script>
+  <script src="js/data/curriculum.js" defer></script>
+  <script src="js/data/sounds.js" defer></script>
+  <script src="js/data/patterns.js" defer></script>
+  <script src="js/data/readings.js" defer></script>
+  <script src="js/data/prompts.js" defer></script>
+  <script src="js/data/resources.js" defer></script>
+  <script src="js/core/util.js" defer></script>
+  <script src="js/core/store.js" defer></script>
+  <script src="js/core/logic.js" defer></script>
+  <script src="js/core/srs.js" defer></script>
+  <script src="js/core/speech.js" defer></script>
+  <script src="js/core/sync.js" defer></script>
+  <script src="js/pages/today.js" defer></script>
+  <script src="js/pages/start.js" defer></script>
+  <script src="js/pages/roadmap.js" defer></script>
+  <script src="js/pages/plan.js" defer></script>
+  <script src="js/pages/review.js" defer></script>
+  <script src="js/pages/hanzi.js" defer></script>
+  <script src="js/pages/vocab.js" defer></script>
+  <script src="js/pages/speak.js" defer></script>
+  <script src="js/pages/read.js" defer></script>
+  <script src="js/pages/write.js" defer></script>
+  <script src="js/pages/resources.js" defer></script>
+  <script src="js/pages/log.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
