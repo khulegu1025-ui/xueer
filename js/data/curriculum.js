@@ -148,6 +148,8 @@
       T('words', 'New words', [0, 10, 10], 'Add 10 core words. Say each one 3 times with exaggerated tones.', 'words', 'Add today\'s words'),
       T('listen', 'Listening', [10, 20, 40], 'Slow & Clear Chinese or Mandarin Click beginner stories. Do not translate. Guess from pictures and gestures.', '#/resources', 'Pick a video'),
       T('shadow', 'Shadowing', [0, 10, 15], 'Shadow 5 phrases from the phrase bank. Record once and compare with the model.', '#/speak/shadow', 'Open shadowing'),
+      // unlock: the step joins your session once you know this many words (counted from before today).
+      Object.assign(T('read', 'Reading', [0, 5, 10], 'A few short sentences made only from words you know, with pinyin. Read along with the audio, then read them aloud on your own. Starts once you know 20 words.', '#/read', 'Open reading'), { unlock: 20 }),
       T('write', 'Writing', [0, 5, 10], 'Type 3 sentences about yourself with the pinyin keyboard.', '#/write', 'Open journal'),
       { id: 'duo', title: 'Duolingo (bonus)', min: [0, 0, 0], how: 'Optional 5–10 minutes on the commute. Keep the streak if you enjoy it, but it never replaces anything above.', bonus: true }
     ],

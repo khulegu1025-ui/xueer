@@ -7,13 +7,24 @@
 
   L.stage = function (n) { return D.stages[n == null ? S.state.profile.stage : n]; };
 
+  /* Today's steps (no stage given), or the routine of any stage. A step with `unlock` joins today's session
+     only once you know that many words; it counts words from before today, so steps do not change mid-day. */
   L.tasks = function (stage, intensity) {
-    stage = stage == null ? S.state.profile.stage : stage;
+    var today = stage == null;
+    stage = today ? S.state.profile.stage : stage;
     var i = IDX[intensity || S.state.profile.intensity];
     if (i == null) i = 1;
     var skip = S.state.profile.skip || [];
-    return D.plans[stage].filter(function (t) { return (t.bonus || t.min[i] > 0) && skip.indexOf(t.id) < 0; })
+    var words = today ? L.wordsBefore() : 0;
+    return D.plans[stage].filter(function (t) { return (t.bonus || t.min[i] > 0) && skip.indexOf(t.id) < 0 && !(today && t.unlock && words < t.unlock); })
       .map(function (t) { return Object.assign({}, t, { minutes: t.bonus ? 0 : t.min[i] }); });
+  };
+
+  /* Words in your reviews that were added before today (including ones you already knew). */
+  L.wordsBefore = function () {
+    if (!XE.srs) return 0;
+    var t = U.today();
+    return XE.srs.active().filter(function (c) { return c.kind === 'w' && c.added && c.added < t; }).length;
   };
 
   L.goal = function (stage, intensity) {

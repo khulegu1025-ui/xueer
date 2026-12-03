@@ -96,11 +96,15 @@ Do the blocks in this order: reviews first because they are due today, listening
 | Shadowing | Speaking | 10 | 10 | 5 | 5 | 5 | |
 | Life and work scenes (role-play) | Speaking | | 10 | 10 | 10 | 10 | |
 | Speaking (self-talk, tutor) | Speaking | | | 5 | 10 | 15 | 20 |
-| Reading | Reading | | 5 | 5 | 5 | 5 | 15 |
+| Reading | Reading | 5* | 5 | 5 | 5 | 5 | 15 |
 | Writing | Writing | 5 | 5 | 5 | 5 | 5 | 10 |
 | **Total** | | **90** | **90** | **90** | **90** | **90** | **90** |
 
+\* Stage 0 reading starts once you know 20 words (usually day 3): a few sentences made only from your words, with pinyin. Before that there is nothing you could read, so the day is 90 minutes; after it, 95.
+
 Duolingo is an optional bonus block at Stages 0–2 and never counts towards the goal.
+
+**Finished early and want more?** Once every step is ticked, Today shows **Keep going**: the next 5 words with a quick check, another listening or reading set built from words you know, a quiz on today's and yesterday's words, or a graded text at your level. Each takes a few minutes and is added to the day's log. It never replaces tomorrow's reviews: words learned early simply come back tomorrow with the rest.
 
 **The day's goal is met at 80% of the planned minutes.** The site stamps that day with 学; a shorter study day gets 习. Both keep the streak alive.
 

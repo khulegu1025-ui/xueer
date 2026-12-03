@@ -5,6 +5,7 @@
   'use strict';
   var U = XE.U, S = XE.store, L = XE.L, D = XE.data, DY = XE.daily, SP = XE.speech, K = XE.charKit;
   var root = null, open = null, live = [], st = {}, recorder = null, cancelSeq = null;
+  var ks = null; // "Keep going" state once the session is done: { kind, words, idx, quiz, added, shown, py, readPy, readEn } or { note }
 
   /* ---------- Helpers ---------- */
   function rec() { return S.day(); }
@@ -143,7 +144,7 @@
     words: function (t) {
       var plan = DY.plan(), list = plan.words.map(DY.wordInfo);
       if (st.starter) return starterHtml();
-      if (st.quiz) return quizHtml();
+      if (st.quiz) return quizHtml(st.quiz, '<div class="row"><button class="btn quiet" type="button" data-quiz-again>Check again</button></div>');
       if (!list.length) {
         return S.state.profile.stage >= 4 ? '<p>' + U.esc(t.how) + '</p><p><a class="btn" href="#/vocab/add">Add your own words</a></p>' : '<p>No new words left at this level. Add your own on the Vocabulary page, or move up a stage in Progress.</p>';
       }
@@ -211,7 +212,8 @@
       if (!items.length) return '<p>No reading yet: learn some words first.</p>';
       var showPy = st.readPy != null ? st.readPy : pyMode() === 'show', showEn = !!st.readEn;
       var next = nextText();
-      return '<p>Today\'s reading is built from words you know (' + a.pct + '%). Read it silently, then listen, then read it aloud.</p>' +
+      return '<p>Today\'s reading is built from words you know (' + a.pct + '%). ' +
+          (S.state.profile.stage === 0 ? 'Play each line and read along, then read them all aloud on your own.' : 'Read it silently, then listen, then read it aloud.') + '</p>' +
         '<div class="row"><button class="btn" type="button" data-seq="read">Play all</button>' +
           '<button class="btn quiet" type="button" data-toggle="readPy" aria-pressed="' + showPy + '">Pinyin</button>' +
           '<button class="btn quiet" type="button" data-toggle="readEn" aria-pressed="' + showEn + '">English</button></div>' +
@@ -239,11 +241,10 @@
   }
 
   /* ---------- Words: quick check and starter ---------- */
-  function quizHtml() {
-    var z = st.quiz;
+  /* A multiple-choice check on z.items; `end` is shown under the score when it is over. */
+  function quizHtml(z, end) {
     if (z.i >= z.items.length) {
-      return '<p class="ok-line">' + z.right + ' of ' + z.items.length + ' right.' + (z.right < z.items.length ? ' The ones you missed come up again in your reviews.' : '') + '</p>' +
-        '<div class="row"><button class="btn quiet" type="button" data-quiz-again>Check again</button></div>';
+      return '<p class="ok-line">' + z.right + ' of ' + z.items.length + ' right.' + (z.right < z.items.length ? ' The ones you missed come up again in your reviews.' : '') + '</p>' + (end || '');
     }
     var w = z.items[z.i];
     return '<p class="small muted">Quick check ' + (z.i + 1) + ' of ' + z.items.length + ': what does it mean?</p>' +
@@ -261,6 +262,14 @@
     var opts = [w.en];
     while (opts.length < 4 && pool.length) { var o = U.pick(pool).en; if (opts.indexOf(o) < 0) opts.push(o); }
     z.opts = U.shuffle(opts); z.answered = false; z.picked = -1; z.ok = false;
+  }
+  /* Record an answer and play the word. A missed new word is due today, so it comes up in reviews. */
+  function answerQuiz(z, pick) {
+    var w = z.items[z.i];
+    z.answered = true; z.picked = pick; z.ok = z.opts[pick] === w.en;
+    if (z.ok) z.right++;
+    else { var card = S.state.cards['w:' + w.hz]; if (card && card.state === 'new') { card.due = U.today(); S.save(); } }
+    SP.speak(w.hz, { py: w.py });
   }
   function startQuiz() {
     var items = U.shuffle(DY.plan().words.map(DY.wordInfo).filter(function (w) { return XE.srs.has('w', w.hz); }));
@@ -372,7 +381,165 @@
     if (!list.length || list.some(function (t) { return !isDone(t.id); })) return '';
     var tomorrow = XE.srs.active().filter(function (x) { return x.state !== 'new' && x.due === U.addDays(U.today(), 1); }).length;
     return '<div class="day-done">' + U.seal('完', 'day' + U.today()) + '<div><h2>Today is done.</h2>' +
-      '<p>Tomorrow: ' + U.plural(tomorrow, 'card') + ' due, and today\'s words come back in tomorrow\'s listening and reading. Your next plan is ready when you open Today tomorrow.</p></div></div>';
+      '<p>Tomorrow: ' + U.plural(tomorrow, 'card') + ' due, and today\'s words come back in tomorrow\'s listening and reading. Your next plan is ready when you open Today tomorrow.</p></div></div>' +
+      keepHtml();
+  }
+
+  /* ---------- Keep going: more practice once every step is done ---------- */
+  var KEEP = {
+    words: { title: '5 more words', text: 'Learn the next five now, with a quick check. They come back in tomorrow\'s listening and reading.', skill: 'study', min: 5, log: '5 more words' },
+    listen: { title: 'More listening', text: 'New sentences made from words you know. Listen first, then check the text.', skill: 'listen', min: 5, log: 'more listening' },
+    read: { title: 'More reading', text: 'New sentences to read, hear and read aloud, made from words you know.', skill: 'read', min: 5, log: 'more reading' },
+    quiz: { title: 'Quiz today\'s words', text: 'Hear each of today\'s and yesterday\'s words and pick its meaning.', skill: 'study', min: 3, log: 'word quiz' }
+  };
+
+  function quizWords() {
+    var plan = DY.plan();
+    return DY.addedToday().concat(plan.yesterday || []).filter(function (w, i, a) { return a.indexOf(w) === i && XE.srs.has('w', w); });
+  }
+
+  function keepHtml() {
+    var body = ks && ks.kind ? keepBodyHtml() : keepMenuHtml();
+    return '<section class="keep" data-keep aria-labelledby="h-keep">' + body + '</section>';
+  }
+
+  function keepMenuHtml() {
+    var opts = [];
+    if (DY.moreWords(1).length) opts.push('words');
+    opts.push('listen', 'read');
+    if (quizWords().length >= 2) opts.push('quiz');
+    var next = nextText();
+    return '<h2 class="h" id="h-keep" tabindex="-1">Keep going</h2>' +
+      '<p class="muted measure">Want more today? Pick one. The minutes are added to today\'s log when you finish.</p>' +
+      (ks && ks.note ? '<p class="keep-note ' + (ks.ok ? 'ok-line' : '') + '" role="status">' + U.esc(ks.note) + '</p>' : '') +
+      '<div class="keep-grid">' + opts.map(function (k) {
+        var o = KEEP[k];
+        return '<button type="button" class="keep-opt" data-kgo="' + k + '"><b>' + U.esc(o.title) + '</b><span>' + U.esc(o.text) + '</span><span class="keep-min">About ' + o.min + ' min</span></button>';
+      }).join('') +
+      (next ? '<a class="keep-opt" href="#/read/' + encodeURIComponent(next.t.id) + '"><b>A graded text</b><span><span class="zh" lang="zh-CN">' + U.esc(next.t.zh) + '</span> ' + U.esc(next.t.en) + ': ' + next.pct + '% words you know.</span><span class="keep-min">Opens the reader</span></a>' : '') +
+      '</div>';
+  }
+
+  function keepBodyHtml() {
+    var o = KEEP[ks.kind];
+    var head = '<div class="keep-head"><h2 class="h" id="h-keep" tabindex="-1">' + U.esc(o.title) + '</h2><button class="btn sm quiet" type="button" data-kback>Back to the list</button></div>';
+    var doneBtn = '<button class="btn primary" type="button" data-kdone>Done: log ' + o.min + ' min</button>';
+
+    if (ks.kind === 'words') {
+      if (ks.quiz) return head + quizHtml(ks.quiz, '<div class="row">' + doneBtn + '</div>');
+      return head + '<p>Hear each word and say it three times, then read the example.</p>' +
+        '<ul class="nw-list">' + ks.words.map(function (w, k) {
+          var ex = DY.example(w.hz, knownToday());
+          return '<li class="nw-item" data-line="k' + k + '"><div class="nw-word">' + U.hz(w.hz, w.py, 'nw-hz') + U.speakBtn(w.hz, null, null, w.py) + '</div>' +
+            '<div class="nw-detail">' + U.py(w.py) + ' <span class="en">' + U.esc(w.en) + '</span>' +
+            (ex ? '<p class="nw-ex">' + U.speakBtn(ex.hz, 'Play the example', null, ex.py) + zhHtml(ex) + ' <span class="muted small">' + U.esc(ex.en) + '</span></p>' : '') + '</div></li>';
+        }).join('') + '</ul>' +
+        '<div class="row"><button class="btn primary" type="button" data-kadd>Add ' + U.plural(ks.words.length, 'word') + ' and check</button>' +
+        '<button class="btn quiet" type="button" data-kseq>Play all words</button></div>';
+    }
+
+    if (ks.kind === 'quiz') return head + quizHtml(ks.quiz, '<div class="row">' + doneBtn + '</div>');
+
+    var items = sentences(ks.idx);
+    if (ks.kind === 'listen') {
+      return head + '<p>Listen first and try to understand each sentence before you look.</p>' +
+        '<div class="row"><button class="btn" type="button" data-kseq>Play all</button></div>' +
+        '<ol class="sl-list">' + items.map(function (s, k) {
+          var shown = ks.shown[k];
+          return '<li class="sl" data-line="k' + k + '">' + playBtns(s, 'Play sentence ' + (k + 1)) + '<div class="sl-text">' +
+            (shown ? '<p class="sl-zh">' + zhHtml(s) + '</p>' + keepPy(s.py, k) + '<p class="sl-en">' + U.esc(s.en) + '</p>'
+              : '<button class="linkish" type="button" data-kshow="' + k + '">I listened. Show the text</button>') + '</div></li>';
+        }).join('') + '</ol>' + newWordsNote(items.filter(function (s, k) { return ks.shown[k]; })) +
+        '<div class="row">' + doneBtn + '</div>';
+    }
+
+    // More reading
+    var showPy = ks.readPy != null ? ks.readPy : pyMode() === 'show', showEn = !!ks.readEn;
+    return head + '<p>Read each line, then play it and read it aloud.</p>' +
+      '<div class="row"><button class="btn" type="button" data-kseq>Play all</button>' +
+        '<button class="btn quiet" type="button" data-ktoggle="readPy" aria-pressed="' + showPy + '">Pinyin</button>' +
+        '<button class="btn quiet" type="button" data-ktoggle="readEn" aria-pressed="' + showEn + '">English</button></div>' +
+      '<div class="reading-today">' + items.map(function (s, k) {
+        return '<div class="rt-line" data-line="k' + k + '">' + U.speakBtn(s.hz, 'Play line ' + (k + 1), null, s.py) + '<div><p class="sl-zh">' + zhHtml(s) + '</p>' +
+          (showPy ? '<p class="sl-py">' + U.esc(s.py) + '</p>' : '') + (showEn ? '<p class="sl-en">' + U.esc(s.en) + '</p>' : '') + '</div></div>';
+      }).join('') + '</div>' + newWordsNote(items) +
+      '<div class="row">' + doneBtn + '</div>';
+  }
+
+  function keepPy(py, k) {
+    if (pyMode() === 'show' || ks.py[k]) return '<p class="sl-py">' + U.esc(py) + '</p>';
+    return '<p class="sl-py"><button class="linkish small" type="button" data-kpy="' + k + '">Show pinyin</button></p>';
+  }
+
+  function paintKeep(focusHead) {
+    stopSeq(); SP.stop();
+    var box = U.$('[data-done]', root);
+    if (!box) return;
+    box.innerHTML = doneHtml();
+    if (focusHead) {
+      var h = U.$('#h-keep', root);
+      if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'start', behavior: U.reducedMotion() ? 'auto' : 'smooth' }); }
+    }
+  }
+
+  function startKeep(kind) {
+    if (kind === 'words') {
+      var words = DY.moreWords(5).map(DY.wordInfo);
+      ks = words.length ? { kind: 'words', words: words } : { note: 'No new words left at this level. Add your own on the Vocabulary page.' };
+    } else if (kind === 'quiz') {
+      var items = U.shuffle(quizWords().map(DY.wordInfo)).slice(0, 15);
+      ks = { kind: 'quiz', quiz: { items: items, i: 0, right: 0 } };
+      quizSetup(ks.quiz);
+    } else {
+      var idx = DY.moreSentences(6);
+      ks = idx.length ? { kind: kind, idx: idx, shown: {}, py: {} }
+        : { note: 'Your words cannot make any new sentences today. Learn 5 more words, then try again.' };
+    }
+    paintKeep(true);
+  }
+
+  /* Clicks inside the Keep going panel. Returns true when handled. */
+  function keepClick(t) {
+    var a;
+    if ((a = t.closest('[data-kgo]'))) { startKeep(a.getAttribute('data-kgo')); return true; }
+    if (t.closest('[data-kback]')) { ks = null; paintKeep(true); return true; }
+    if (!ks || !ks.kind) return false;
+    if (t.closest('[data-kdone]')) {
+      var o = KEEP[ks.kind];
+      L.addExtra(U.today(), o.skill, o.min, 'Keep going: ' + o.log);
+      if (ks.kind === 'read') { rec().reads = (rec().reads || 0) + 1; S.save(); }
+      ks = { note: 'Logged ' + o.min + ' min of ' + D.skills[o.skill].en.toLowerCase() + '. Pick another, or stop here.', ok: true };
+      U.$('[data-extra-list]', root).innerHTML = extraListHtml();
+      refreshHead(); paintKeep(true);
+      return true;
+    }
+    if (t.closest('[data-kadd]')) {
+      var n = 0;
+      ks.words.forEach(function (w) { if (!XE.srs.has('w', w.hz)) { var x = L.word(w.hz); if (x) { L.addWord(x); n++; } } });
+      S.save();
+      if (n) U.toast('Added ' + U.plural(n, 'word') + ' to your reviews.');
+      ks.quiz = { items: U.shuffle(ks.words.slice()), i: 0, right: 0 };
+      quizSetup(ks.quiz); paintKeep();
+      var first = U.$('[data-keep] [data-opt]', root); if (first) first.focus();
+      return true;
+    }
+    if ((a = t.closest('[data-kshow]'))) { ks.shown[a.getAttribute('data-kshow')] = true; paintKeep(); return true; }
+    if ((a = t.closest('[data-kpy]'))) { ks.py[a.getAttribute('data-kpy')] = true; paintKeep(); return true; }
+    if ((a = t.closest('[data-ktoggle]'))) { ks[a.getAttribute('data-ktoggle')] = a.getAttribute('aria-pressed') !== 'true'; paintKeep(); return true; }
+    if ((a = t.closest('[data-kseq]'))) {
+      var lines = ks.kind === 'words' ? ks.words.map(function (w) { return { text: w.hz, py: w.py }; })
+        : sentences(ks.idx).map(function (s) { return { text: s.hz, py: s.py }; });
+      runSeq(lines, 'k', a);
+      return true;
+    }
+    var z = ks.quiz;
+    if (z && (a = t.closest('[data-opt]')) && !z.answered) { answerQuiz(z, Number(a.getAttribute('data-opt'))); paintKeep(); focusIn('[data-keep] [data-quiz-next]'); return true; }
+    if (z && t.closest('[data-quiz-next]')) { z.i++; quizSetup(z); paintKeep(); focusIn('[data-keep] [data-opt]', '[data-keep] [data-kdone]'); return true; }
+    return false;
+  }
+
+  function focusIn() {
+    for (var i = 0; i < arguments.length; i++) { var el = U.$(arguments[i], root); if (el) { el.focus(); return; } }
   }
 
   function bonusHtml() {
@@ -499,16 +666,21 @@
   }
 
   function playSeq(kind, btn) {
-    if (cancelSeq) { stopSeq(); btn.textContent = btn.getAttribute('data-label') || 'Play all'; return; }
     var plan = DY.plan(), lines;
     if (kind === 'words') lines = plan.words.map(function (w) { var d = DY.wordInfo(w); return { text: w, py: d.py }; });
     else lines = sentences(plan[kind]).map(function (s) { return { text: s.hz, py: s.py }; });
+    runSeq(lines, kind, btn);
+  }
+
+  /* Play lines one after another, highlighting [data-line="<prefix><n>"]. A second press stops. */
+  function runSeq(lines, prefix, btn) {
+    if (cancelSeq) { stopSeq(); btn.textContent = btn.getAttribute('data-label') || 'Play all'; return; }
     btn.setAttribute('data-label', btn.textContent);
     btn.textContent = 'Stop';
     cancelSeq = SP.speakSeq(lines, function (i) {
       U.$$('[data-line].on', root).forEach(function (x) { x.classList.remove('on'); });
       if (i < 0) { cancelSeq = null; btn.textContent = btn.getAttribute('data-label') || 'Play all'; return; }
-      var ln = U.$('[data-line="' + kind + i + '"]', root);
+      var ln = U.$('[data-line="' + prefix + i + '"]', root);
       if (ln) ln.classList.add('on');
     });
   }
@@ -554,6 +726,7 @@
   /* ---------- Events ---------- */
   function onClick(e) {
     var t = e.target, a;
+    if (t.closest('[data-keep]')) { keepClick(t); return; } // play buttons inside it are handled by XE.speech
     if ((a = t.closest('[data-open]'))) { var id = a.getAttribute('data-open'); open = open === id ? null : id; st = {}; paintSession(open); return; }
     if ((a = t.closest('[data-jump]'))) { open = a.getAttribute('data-jump'); st = {}; paintSession(open); return; }
     if ((a = t.closest('[data-check]'))) {
@@ -605,11 +778,7 @@
       return;
     }
     if ((a = t.closest('[data-opt]')) && st.quiz && !st.quiz.answered) {
-      var z = st.quiz, pick = Number(a.getAttribute('data-opt')), w = z.items[z.i];
-      z.answered = true; z.picked = pick; z.ok = z.opts[pick] === w.en;
-      if (z.ok) z.right++;
-      else { var card = S.state.cards['w:' + w.hz]; if (card && card.state === 'new') { card.due = U.today(); } }
-      SP.speak(w.hz, { py: w.py });
+      answerQuiz(st.quiz, Number(a.getAttribute('data-opt')));
       paintBody();
       var nb = U.$('[data-quiz-next]', root); if (nb) nb.focus();
       return;
@@ -660,7 +829,7 @@
   }
 
   function render(main) {
-    root = main; st = {};
+    root = main; st = {}; ks = null;
     DY.plan();
     open = firstOpen();
     var stage = L.stage();

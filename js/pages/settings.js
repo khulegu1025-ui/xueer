@@ -23,8 +23,10 @@
     var p = S.state.profile, skip = p.skip || [];
     var i = { minimum: 0, standard: 1, intensive: 2 }[p.intensity]; if (i == null) i = 1;
     var all = D.plans[p.stage].filter(function (t) { return !t.bonus && t.min[i] > 0; });
+    var words = L.wordsBefore();
     return all.map(function (t) {
-      return '<label class="check-row"><input type="checkbox" data-step="' + t.id + '"' + (skip.indexOf(t.id) < 0 ? ' checked' : '') + '> ' + U.esc(t.title) + ' <span class="muted small">' + t.min[i] + ' min</span></label>';
+      var later = t.unlock && words < t.unlock ? ', starts once you know ' + t.unlock + ' words (you know ' + words + ')' : '';
+      return '<label class="check-row"><input type="checkbox" data-step="' + t.id + '"' + (skip.indexOf(t.id) < 0 ? ' checked' : '') + '> ' + U.esc(t.title) + ' <span class="muted small">' + t.min[i] + ' min' + later + '</span></label>';
     }).join('');
   }
 
