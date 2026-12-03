@@ -7,7 +7,7 @@
   var root = null, recorder = null, recTimer = null, play = null;
 
   function lineItem(zh, py, en, note) {
-    return '<li class="wline"><p class="wl-zh">' + U.hz(zh, py) + ' ' + U.speakBtn(zh) + '</p><p class="wl-py">' + U.esc(py) + '</p><p class="wl-en">' + U.esc(en) + '</p>' +
+    return '<li class="wline"><p class="wl-zh">' + U.hz(zh, py) + ' ' + U.speakBtn(zh, null, null, py) + '</p><p class="wl-py">' + U.esc(py) + '</p><p class="wl-en">' + U.esc(en) + '</p>' +
       (note ? '<p class="small muted">' + U.esc(note) + '</p>' : '') + '</li>';
   }
 
@@ -51,7 +51,7 @@
     return '<p class="lede measure">Play a question, then answer aloud for about a minute while recording. Listen back and write down the words you were missing.</p>' +
       (SP.canRecord ? '' : '<p class="note warn small">This browser cannot record. You can still answer aloud.</p>') + '<ul class="wlines">' +
       D.interview.map(function (x, i) {
-        return '<li class="wline"><p class="wl-zh">' + U.hz(x[0], x[1]) + ' ' + U.speakBtn(x[0]) + '</p><p class="wl-py">' + U.esc(x[1]) + '</p><p class="wl-en">' + U.esc(x[2]) + '</p>' +
+        return '<li class="wline"><p class="wl-zh">' + U.hz(x[0], x[1]) + ' ' + U.speakBtn(x[0], null, null, x[1]) + '</p><p class="wl-py">' + U.esc(x[1]) + '</p><p class="wl-en">' + U.esc(x[2]) + '</p>' +
           (SP.canRecord ? '<p class="row"><button class="btn sm quiet" type="button" data-rec="' + i + '">Record my answer</button><span data-out="' + i + '"></span></p>' : '') + '</li>';
       }).join('') + '</ul>';
   }
@@ -96,7 +96,7 @@
     for (var i = 0; i <= Math.min(play.i, t.lines.length - 1); i++) {
       var l = t.lines[i], mine = l[3] === play.me, reveal = !mine || play.shown[i];
       out += '<li class="rp-line' + (mine ? ' mine' : '') + (i === play.i ? ' now' : '') + '"><span class="who" lang="zh-CN">' + U.esc(mine ? '你 (' + l[3] + ')' : l[3]) + '</span><div>' +
-        (reveal ? '<p class="wl-zh">' + U.hz(l[0], l[1]) + ' ' + U.speakBtn(l[0], 'Play this line') + '</p><p class="wl-py">' + U.esc(l[1]) + '</p><p class="wl-en">' + U.esc(l[2]) + '</p>'
+        (reveal ? '<p class="wl-zh">' + U.hz(l[0], l[1]) + ' ' + U.speakBtn(l[0], 'Play this line', null, l[1]) + '</p><p class="wl-py">' + U.esc(l[1]) + '</p><p class="wl-en">' + U.esc(l[2]) + '</p>'
           : '<p class="wl-en"><b>Say in Chinese:</b> ' + U.esc(l[2]) + '</p>' + (play.hide ? '' : '<p class="wl-zh rp-hint" lang="zh-CN">' + U.esc(l[0]) + '</p>')) +
         '</div></li>';
     }
@@ -121,7 +121,7 @@
     var btn = U.$('[data-rp-next] .btn.primary', root); if (btn) btn.focus({ preventScroll: true });
     if (speakIt && play.i < t.lines.length) {
       var l = t.lines[play.i];
-      if (l[3] !== play.me || play.shown[play.i]) SP.speak(l[0]);
+      if (l[3] !== play.me || play.shown[play.i]) SP.speak(l[0], { py: l[1] });
     }
   }
 
@@ -178,7 +178,7 @@
         var a = rp.getAttribute('data-rp');
         if (a === 'start') { SP.stop(); play.i = 0; play.shown = {}; rp.textContent = 'Start again'; rpPaint(t, true); }
         if (a === 'reveal') { play.shown[play.i] = true; rpPaint(t, true); }
-        if (a === 'again') SP.speak(t.lines[play.i][0]);
+        if (a === 'again') SP.speak(t.lines[play.i][0], { py: t.lines[play.i][1] });
         if (a === 'next') {
           SP.stop();
           play.i++;

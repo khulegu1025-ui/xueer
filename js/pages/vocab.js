@@ -34,7 +34,7 @@
     var inDeck = R.has('w', w.hz);
     return '<li>' + U.hz(w.hz, w.py) + U.py(w.py) +
       '<span class="en">' + U.esc(w.en) + (w.lv && w.lv < 9 ? '<span class="lv" title="Level">L' + w.lv + '</span>' : '') + (w.note ? '<br><span class="small muted">' + U.esc(w.note) + '</span>' : '') + '</span>' +
-      '<span class="acts">' + U.speakBtn(w.hz) +
+      '<span class="acts">' + U.speakBtn(w.hz, null, null, w.py) +
         (inDeck ? '<span class="in-deck">In review</span>' : '<button class="btn sm quiet" type="button" data-add="' + U.esc(w.hz) + '">Add</button>') +
       '</span></li>';
   }
@@ -90,7 +90,7 @@
       list.map(function (p) {
         return '<div class="pattern"><div><h3 lang="zh-CN">' + U.esc(p.form) + '</h3><p class="pn">' + U.esc(p.note) + '</p></div><div>' +
           p.ex.map(function (x) {
-            return '<div class="ex-line">' + U.speakBtn(x[0]) + U.hz(x[0], x[1]) + U.py(x[1]) + '<span class="en">' + U.esc(x[2]) + ' <a class="small" href="#/speak/shadow/' + encodeURIComponent(x[0]) + '">Shadow this</a></span></div>';
+            return '<div class="ex-line">' + U.speakBtn(x[0], null, null, x[1]) + U.hz(x[0], x[1]) + U.py(x[1]) + '<span class="en">' + U.esc(x[2]) + ' <a class="small" href="#/speak/shadow/' + encodeURIComponent(x[0]) + '">Shadow this</a></span></div>';
           }).join('') + '</div></div>';
       }).join('');
   }
@@ -111,7 +111,7 @@
       '<section class="section"><h2 class="h">Your words (' + mine.length + ')</h2>' +
       (mine.length ? '<ul class="wl">' + mine.map(function (w) {
         return '<li>' + U.hz(w.hz, w.py) + U.py(w.py) + '<span class="en">' + U.esc(w.en) + (w.note ? '<br><span class="small muted zh">' + U.esc(w.note) + '</span>' : '') + '</span>' +
-          '<span class="acts">' + U.speakBtn(w.hz) + '<button class="btn sm quiet" type="button" data-del="' + U.esc(w.hz) + '">Delete</button></span></li>';
+          '<span class="acts">' + U.speakBtn(w.hz, null, null, w.py) + '<button class="btn sm quiet" type="button" data-del="' + U.esc(w.hz) + '">Delete</button></span></li>';
       }).join('') + '</ul>' : '<p class="muted">None yet.</p>') + '</section>';
   }
 

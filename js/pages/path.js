@@ -1,7 +1,7 @@
-/* 目标 Goal & path: the destination, the six milestones, where you are, how fast you are going, and when you arrive. */
+/* 进度 Progress: the study wall, the destination, the six milestones, where you are, how fast you are going, and when you arrive. */
 (function (XE) {
   'use strict';
-  var U = XE.U, S = XE.store, D = XE.data, G = XE.goal;
+  var U = XE.U, S = XE.store, D = XE.data, G = XE.goal, L = XE.L;
   var MARK = ['音', '存', '活', '班', '工', '精'];
   var AREA = { life: 'Life', work: 'Work', skill: 'Skill' };
   var root = null;
@@ -134,13 +134,49 @@
   }
 
   /* ---------- Page ---------- */
+  /* The study wall: one square per day for the last 26 weeks. */
+  function wallHtml() {
+    var today = U.today(), weeks = 26;
+    var dow = (U.parseKey(today).getDay() + 6) % 7; // Monday = 0
+    var start = U.addDays(today, -dow - (weeks - 1) * 7);
+    var html = '', prevMonth = -1, studied = 0;
+    for (var w = 0; w < weeks; w++) {
+      var colStart = U.addDays(start, w * 7);
+      var m = U.parseKey(colStart).getMonth(), label = '';
+      if (m !== prevMonth) { label = U.parseKey(colStart).toLocaleDateString('en-GB', { month: 'short' }); prevMonth = m; }
+      html += '<span class="mlabel" aria-hidden="true">' + label + '</span>';
+      for (var i = 0; i < 7; i++) {
+        var k = U.addDays(colStart, i);
+        var rec = S.state.days[k], lv = L.level(rec), future = k > today;
+        if (lv) studied++;
+        var title = U.fmtShort(k) + (lv ? ': ' + L.minutes(rec) + ' min' : (future ? '' : ': no study'));
+        var inner = lv === 2 ? U.seal('学', k) : (lv === 1 ? '<span lang="zh-CN">习</span>' : '');
+        html += '<span class="wc' + (lv ? ' l' + lv : '') + (k === today ? ' now' : '') + (future ? ' future' : '') + '" title="' + U.esc(title) + '">' + inner + '</span>';
+      }
+    }
+    return '<div class="wall-wrap"><div class="wall" role="img" aria-label="Study wall: ' + studied + ' days studied in the last 26 weeks">' + html + '</div></div>' +
+      '<div class="wall-legend"><span><span class="wc"></span>No study</span><span><span class="wc l1"><span lang="zh-CN">习</span></span>Some study</span><span><span class="wc l2">' + U.seal('学', 'legend') + '</span>Goal met</span></div>';
+  }
+
+  function factsHtml() {
+    var t = L.totals(), c = XE.srs.counts();
+    var items = [
+      [U.hours(t.minutes), 'total study time'], [t.days, 'days studied'], [L.streak() + ' days', 'current streak, longest ' + L.longest()],
+      [c.words, 'words in review'], [L.learnedCount(), 'characters learned'], [c.mature, 'cards you know well'],
+      [(S.state.journal || []).filter(function (j) { return !j.deleted; }).length, 'journal entries']
+    ];
+    return '<ul class="facts" style="margin-top:22px">' + items.map(function (x) { return '<li><b>' + x[0] + '</b><span>' + x[1] + '</span></li>'; }).join('') + '</ul>';
+  }
+
   function paint() {
     var snap = G.snapshot();
     G.syncAuto(snap);
     var cur = D.stages[S.state.profile.stage];
     var curChecks = cur.checks.filter(function (c) { return !G.isDone(c, snap); });
-    root.innerHTML = U.pageHead('目标', 'Goal & path', 'Where you are going, where you are now, and when you will get there.') +
-      destHtml(snap) + trackHtml(snap) + measuresHtml(snap) +
+    root.innerHTML = U.pageHead('进度', 'Progress', 'Where you are going, where you are now, and when you will get there.') +
+      destHtml(snap) +
+      '<section class="section" aria-labelledby="h-wall"><div class="spread"><h2 class="h" id="h-wall">Practice sheet</h2><a class="small" href="#/log">History and past days</a></div>' + wallHtml() + factsHtml() + '</section>' +
+      trackHtml(snap) + measuresHtml(snap) +
       '<section class="section" aria-labelledby="h-todo"><h2 class="h" id="h-todo">Still to do in this stage</h2>' +
         (curChecks.length ? '<ul class="checks measure">' + curChecks.map(function (c) { return checkHtml(c, snap); }).join('') + '</ul>' : '<p>Every check in this stage is done. Move on when it feels true: <button class="btn sm primary" type="button" data-stage="' + Math.min(cur.id + 1, D.stages.length - 1) + '">Start Stage ' + Math.min(cur.id + 1, D.stages.length - 1) + '</button></p>') +
         '<p class="small muted" style="margin-top:10px">Tick a check when it is honestly true. Measured checks tick themselves. Career steps for the job search are on <a href="#/work/career">Work &amp; life</a>.</p></section>' +
@@ -192,5 +228,5 @@
     });
   }
 
-  XE.pages.path = { title: 'Goal & path', render: render };
+  XE.pages.path = { title: 'Progress', render: render };
 })(window.XE);

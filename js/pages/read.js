@@ -49,7 +49,7 @@
     }).join('');
     return '<div class="line' + (dialogue ? ' dialogue' : '') + '" data-l="' + idx + '">' +
       (dialogue ? '<span class="who" lang="zh-CN">' + U.esc(ln[3] || '') + '</span>' : '') +
-      '<div class="body"><span class="zh" lang="zh-CN">' + zh + '</span> ' + U.speakBtn(ln[0], 'Play this line') +
+      '<div class="body"><span class="zh" lang="zh-CN">' + zh + '</span> ' + U.speakBtn(ln[0], 'Play this line', null, ln[1]) +
       '<span class="py">' + U.esc(ln[1]) + '</span><span class="en">' + U.esc(ln[2]) + '</span></div></div>';
   }
 
@@ -65,7 +65,7 @@
     var py = e ? e.py : info ? info.py : '';
     var en = e ? e.en : info ? (info.en || (info.words.length ? 'as in ' + info.words.slice(0, 3).join('、') : '')) : '';
     var inDeck = R.has('w', hz);
-    var html = '<div>' + U.hz(hz, py) + ' ' + U.speakBtn(hz) + '</div>' +
+    var html = '<div>' + U.hz(hz, py) + ' ' + U.speakBtn(hz, null, null, py) + '</div>' +
       (py ? U.py(py) : '') + '<span class="en">' + (en ? U.esc(en) : 'Not in the built-in lists.') + '</span><div class="row">';
     if (e || py) html += inDeck ? '<span class="in-deck">In review</span>' : '<button class="btn sm primary" type="button" data-addw="' + U.esc(hz) + '" data-line="' + lineIdx + '">Add to review</button>';
     if (Array.from(hz).length === 1) html += '<a class="btn sm quiet" href="#/hanzi/' + encodeURIComponent(hz) + '">Write it</a>';
@@ -125,14 +125,17 @@
   function listView(main) {
     var groups = {};
     D.readings.forEach(function (t) { (groups[t.stage] = groups[t.stage] || []).push(t); });
-    main.innerHTML = U.pageHead('阅读', 'Reading', 'Graded texts written for this course, and a ladder of what to read next.') +
+    var known = XE.daily.known();
+    main.innerHTML = U.pageHead('阅读', 'Reading', 'Graded texts written for this course, and a ladder of what to read next. Start with the ones where you know the most words.') +
       '<div class="cols" style="align-items:start"><div>' +
       Object.keys(groups).map(function (st) {
         return '<section class="section" style="margin-top:0;margin-bottom:28px"><h2 class="h">Stage ' + st + ' texts</h2><ul class="text-list">' + groups[st].map(function (t) {
           var r = S.state.reading[t.id];
           var chars = t.lines.reduce(function (a, l) { return a + U.hanCount(l[0]); }, 0);
+          var pct = XE.daily.textKnown(t, known).pct;
+          chars += ' characters, ' + pct + '% words you know';
           return '<li><a class="tt" href="#/read/' + t.id + '"><span class="zh" lang="zh-CN">' + U.esc(t.zh) + '</span>' + U.esc(t.en) + (t.kind ? ' <span class="area ' + t.kind + '">' + (t.kind === 'work' ? 'Work' : 'Life') + '</span>' : '') + '</a>' +
-            '<span class="read-mark row small muted">' + (r ? U.seal('读', t.id) + ' Read ' + U.plural(r.count, 'time') : chars + ' characters') + '</span></li>';
+            '<span class="read-mark row small muted">' + (r ? U.seal('读', t.id) + ' Read ' + U.plural(r.count, 'time') + '. ' : '') + chars + '</span></li>';
         }).join('') + '</ul></section>';
       }).join('') +
       '<p class="small muted">Tap any word in a text to see it, hear it, and add it to review with its sentence. These are short on purpose: read each one several times.</p></div>' +
@@ -160,7 +163,7 @@
       t.lines.map(function (ln, i) { return lineHtml(ln, i, t.dialogue); }).join('') +
       '</div>' +
       '<section class="section"><h2 class="h">New words in this text</h2><ul class="gloss">' + (t.gloss || []).map(function (g) {
-        return '<li>' + U.hz(g[0], g[1]) + U.py(g[1]) + '<span class="en">' + U.esc(g[2]) + '</span>' + U.speakBtn(g[0]) + '</li>';
+        return '<li>' + U.hz(g[0], g[1]) + U.py(g[1]) + '<span class="en">' + U.esc(g[2]) + '</span>' + U.speakBtn(g[0], null, null, g[1]) + '</li>';
       }).join('') + '</ul></section>' +
       '<section class="section"><h2 class="h">Three passes</h2><ol class="steps measure">' +
         '<li><span>Read with pinyin on. Tap words you do not know.</span></li>' +
@@ -189,7 +192,7 @@
       if (act === 'play') {
         if (cancelSeq) { stopPlay(); return; }
         a.textContent = 'Stop';
-        cancelSeq = SP.speakSeq(text.lines.map(function (l) { return l[0]; }), function (i) {
+        cancelSeq = SP.speakSeq(text.lines.map(function (l) { return { text: l[0], py: l[1] }; }), function (i) {
           U.$$('.line.on', root).forEach(function (x) { x.classList.remove('on'); });
           if (i < 0) { cancelSeq = null; var b = U.$('[data-act="play"]', root); if (b) b.textContent = 'Play all'; return; }
           var ln = U.$('[data-l="' + i + '"]', root);

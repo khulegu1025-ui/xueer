@@ -2,7 +2,7 @@
 (function (XE) {
   'use strict';
   var U = XE.U, S = XE.store, L = XE.L, D = XE.data, SP = XE.speech, G = XE.sync, R = XE.srs;
-  var TABS = [['history', 'History'], ['backup', 'Backup & sync'], ['settings', 'Settings']];
+  var TABS = [['history', 'History'], ['backup', 'Backup & sync'], ['sound', 'Sound']];
   var root = null, tab = 'history', showAll = false, onResize = null, onVoices = null;
 
   /* ---------- History ---------- */
@@ -227,11 +227,11 @@
   }
   function paintSound() { var el = U.$('[data-sound]', root); if (el) el.innerHTML = soundHtml(); }
 
-  function settingsTab() {
+  function soundTab() {
     var p = S.state.profile;
     return '<div class="stack" style="max-width:820px">' +
       '<section aria-labelledby="h-voice"><h2 class="h" id="h-voice">Sound</h2>' +
-        '<p class="small muted measure">Words and single syllables play recordings of native speakers. Sentences use your browser\'s Chinese voice, or the recordings word by word when there is no voice.</p>' +
+        '<p class="small muted measure">Words and syllables play recordings of native speakers. Sentences use your browser\'s Chinese voice when it has a good one; otherwise they play from the recordings, word by word or syllable by syllable, so nothing is skipped.</p>' +
         '<div class="sound-check" data-sound>' + soundHtml() + '</div>' +
         '<div class="form-grid" style="margin-top:16px">' +
         '<label class="field">Sound source<select data-set="audio">' +
@@ -240,20 +240,12 @@
         '<label class="field">Voice speed <output data-rate-out>' + p.rate + '</output><input type="range" min="0.5" max="1.1" step="0.05" value="' + p.rate + '" data-set="rate"></label>' +
       '</div></section>' +
 
-      '<section class="section" aria-labelledby="h-disp"><h2 class="h" id="h-disp">Display and review</h2><div class="stack">' +
-        '<label class="check-row"><input type="checkbox" data-set="toneColors"' + (p.toneColors !== false ? ' checked' : '') + '> <span>Colour characters and pinyin by tone: ' +
-          '<span class="t1">1 high</span>, <span class="t2">2 rising</span>, <span class="t3">3 low</span>, <span class="t4">4 falling</span>, <span class="t5">neutral</span></span></label>' +
-        '<label class="check-row"><input type="checkbox" data-set="autoplay"' + (p.autoplay ? ' checked' : '') + '> Play audio automatically in reviews</label>' +
-        '<label class="check-row"><input type="checkbox" data-set="production"' + (p.production ? ' checked' : '') + '> Add English to Chinese cards for words you know well (recall practice)</label>' +
-      '</div></section>' +
+      '<p class="small muted" style="margin-top:18px">Tone colours, autoplay, daily numbers and your stage are on the <a href="#/settings">Settings</a> page.</p>' +
+      '</div>';
+  }
 
-      '<section class="section" aria-labelledby="h-nums"><h2 class="h" id="h-nums">Daily numbers</h2><div class="form-grid">' +
-        '<label class="field">New words a day<input type="number" min="0" max="40" value="' + p.newWords + '" data-set="newWords"></label>' +
-        '<label class="field">New characters a day<input type="number" min="0" max="20" value="' + p.newChars + '" data-set="newChars"></label>' +
-        '<label class="field">New review cards a day<span class="hint">Caps how fast added words enter review</span><input type="number" min="0" max="100" value="' + p.newCardsPerDay + '" data-set="newCardsPerDay"></label>' +
-        '<label class="field">Start date<span class="hint">Day 1 of this plan</span><input type="date" max="' + U.today() + '" value="' + U.esc(p.startDate) + '" data-set="startDate"></label>' +
-      '</div><p class="small muted" style="margin-top:10px">Stage is set on the <a href="#/path">Goal &amp; path</a> page; daily time on the <a href="#/plan">Daily plan</a>.</p></section>' +
-
+  function dangerHtml() {
+    return '<div class="stack" style="max-width:820px">' +
       '<section class="section danger-zone" aria-labelledby="h-reset"><h2 class="h" id="h-reset" style="font-size:var(--s1)">Erase everything</h2>' +
         '<p class="small">Deletes all progress in this browser. Download a backup first. It does not touch a GitHub copy.</p>' +
         '<button class="btn danger" type="button" data-act="reset">Erase all progress in this browser</button></section>' +
@@ -264,8 +256,8 @@
   function paint() {
     var body = U.$('[data-body]', root);
     if (tab === 'history') { body.innerHTML = historyTab(); paintChart(); }
-    if (tab === 'backup') body.innerHTML = backupTab();
-    if (tab === 'settings') body.innerHTML = settingsTab();
+    if (tab === 'backup') body.innerHTML = backupTab() + dangerHtml();
+    if (tab === 'sound') body.innerHTML = soundTab();
   }
 
   function cleanRepo(owner, repo) {
@@ -283,8 +275,9 @@
 
   function render(main, params) {
     root = main;
+    if (params[0] === 'settings') params = ['sound']; // old links
     tab = TABS.map(function (t) { return t[0]; }).indexOf(params[0]) >= 0 ? params[0] : 'history';
-    main.innerHTML = U.pageHead('记录', 'Log & backup', 'Every day you study, kept safe: history, backups and settings.') + U.tabs(TABS, tab, '#/log') + '<div data-body></div>';
+    main.innerHTML = U.pageHead('记录', 'Log & backup', 'Every day you study, kept safe: history, backups and sound.') + U.tabs(TABS, tab, '#/log') + '<div data-body></div>';
     paint();
 
     onResize = U.debounce(function () { if (tab === 'history') paintChart(); }, 150);

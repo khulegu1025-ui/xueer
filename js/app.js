@@ -3,6 +3,8 @@
   'use strict';
   var U = XE.U, S = XE.store, L = XE.L;
   var current = null, currentName = null, renderedDay = null;
+  /* Which sidebar item each page belongs to. */
+  var SECTION = { review: 'practice', hanzi: 'practice', vocab: 'practice', speak: 'practice', read: 'practice', write: 'practice', work: 'practice', log: 'path', plan: 'resources' };
 
   function parse() {
     var h = location.hash.replace(/^#\/?/, '');
@@ -31,10 +33,11 @@
       host.innerHTML = '<p class="note warn">This page failed to load: ' + U.esc(e.message) + '. Your data is safe; try reloading.</p>';
     }
     document.title = (page.title || 'Today') + ' | 学而 Xué\'ér';
+    var section = SECTION[r.name] || r.name;
     U.$$('[data-nav]').forEach(function (a) {
-      var on = a.getAttribute('data-nav') === r.name;
+      var on = a.getAttribute('data-nav') === section;
       a.classList.toggle('on', on);
-      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      if (a.getAttribute('data-nav') === r.name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
     });
     if (newSection) { window.scrollTo(0, 0); main.focus({ preventScroll: true }); }
     closeRail();
@@ -47,6 +50,13 @@
       el.textContent = el.classList.contains('due-mini') ? n + ' to review' : String(n);
       if (!el.classList.contains('due-mini')) el.setAttribute('aria-label', n + ' cards to review');
     });
+    var left = L.tasks().filter(function (t) { return !t.bonus && (S.state.days[U.today()] || { tasks: {} }).tasks[t.id] == null; }).length;
+    U.$$('[data-steps-badge]').forEach(function (el) {
+      el.hidden = left === 0 || !S.state.profile.setup;
+      el.textContent = el.classList.contains('due-mini') ? U.plural(left, 'step') + ' left today' : String(left);
+      if (!el.classList.contains('due-mini')) el.setAttribute('aria-label', U.plural(left, 'step') + ' left today');
+    });
+    U.$$('[data-setup-only]').forEach(function (el) { el.hidden = !!S.state.profile.setup; });
     var ss = U.$('[data-save-state]');
     if (!ss) return;
     var b = S.state.backup, G = XE.sync, cls = '', text;
