@@ -12,7 +12,7 @@ The goal is not an exam score. It is to **work as an IT engineer and live in Chi
 
 Getting there takes about **1,500 hours** of study and practice, around **3,600 words** and **1,500 characters**. At 90 minutes a day that is roughly 2¾ years; at 2½ hours a day, about 20 months. Living or working in Chinese adds hours you do not have to schedule.
 
-The **Goal & path** page in the site shows the whole route: five milestones to the destination (and one beyond it), where you are on it, your hours by skill (listening, speaking, reading, writing, study), words and characters against each milestone, the checks still to do, your pace over the last four weeks, and the month you will arrive at that pace. Set a "work-ready by" date and it tells you the minutes a day you need.
+The **Progress** page in the site shows the whole route: five milestones to the destination (and one beyond it), where you are on it, your hours by skill (listening, speaking, reading, writing, study), words and characters against each milestone, the checks still to do, your pace over the last four weeks, and the month you will arrive at that pace. Set a "work-ready by" date and it tells you the minutes a day you need.
 
 Hours come from the plan blocks you tick on Today, plus anything you log under **Other practice** (a drama episode, a tutor lesson, a meeting held in Chinese). Log everything: hours are the main measure of the path.
 
@@ -80,7 +80,7 @@ Targets are totals by the end of each stage. Hours count every kind of practice.
 
 Hours are split by skill. By Stage 4 the targets are about 600 hours of listening, 300 of speaking, 270 of reading, 110 of writing and 220 of study (reviews, characters, words). Listening is the biggest share on purpose: understanding colleagues at full speed is the hardest part of working in Chinese.
 
-Each stage has checks on the Goal & path page: some measured for you (words, characters, listening hours, tone-pair accuracy), the rest ticked by you when they are honestly true. Move up when most checks are true, not when the calendar says so.
+Each stage has checks on the Progress page: some measured for you (words, characters, listening hours, tone-pair accuracy), the rest ticked by you when they are honestly true. Move up when most checks are true, not when the calendar says so.
 
 ### Daily routine, standard intensity (minutes)
 
@@ -152,6 +152,8 @@ Duolingo is an optional bonus block at Stages 0–2 and never counts towards the
 | Indicatives 指事 | rare | 上 下 本 | A mark on a picture points at an idea: 本 is a tree with its root marked. |
 | Compound ideas 会意 | about 10–15% | 休 好 明 林 | Two meanings make a third: a person 亻 by a tree 木 = rest 休. |
 | **Sound + meaning 形声** | **about 80%** | 妈 吗 骂 码 | One part hints at meaning, the other at sound: 妈 = 女 + 马 (mǎ). |
+
+On the site, every character shows this logic as an equation: its parts, each in its own colour, with a label saying whether the part gives the **meaning** or the **sound**, and the character drawn with each part's strokes in that part's colour. 好 is 女 (woman) + 子 (child): two meanings combined. 妈 is 女 (woman, the meaning) + 马 (mǎ, the sound). The part data comes from Make Me a Hanzi (LGPL).
 
 The practical consequence: **learn components, not strokes.** The site teaches 60 high-value components (氵 water, 讠 speech, 扌 hand, 口 mouth, 亻 person, 木 tree, 艹 grass, 宀 roof…) and 62 core characters with their parts and a memory hook.
 
@@ -291,7 +293,7 @@ From month 2: **two 30-minute tutor sessions a week** (italki or Preply) in Stag
 | 4 | First native books (《小王子》 in translation, then 《活着》), comics, web articles | Read what you would read in English. A chapter a day. |
 | 5 | Novels, news, essays, anything you care about | Reading becomes a source of vocabulary, not a task. |
 
-Reading speed comes from volume of easy text, not from struggling through hard text. Use **Pleco** as your dictionary on the phone and **MDBG** on a computer.
+Reading speed comes from volume of easy text, not from struggling through hard text. That is why the daily reading and listening on the site are built from a bank of short sentences filtered by the words you already know: at most one new word per sentence where possible, today's new words and the cards due today mixed in, and every word you learned yesterday brought back the next day. A word met again in a new sentence a day later is far more likely to stick than one met only on a flashcard. Use **Pleco** as your dictionary on the phone and **MDBG** on a computer.
 
 ### Writing
 
@@ -331,18 +333,18 @@ Keep it as a 5–10 minute bonus at Stages 0–2 if you enjoy it, for the habit.
 
 ## 10. Every day versus long term
 
-**Every day (the site's Today page):**
+**Every day (the site's Today page):** open Today and follow the steps from top to bottom. Each one opens in place and the next opens when you finish:
 
 - Clear your review cards first.
-- Learn today's characters and words.
-- Listen to understandable Chinese.
-- Shadow and speak out loud.
-- Read a little, write a little.
-- Tick each block off; the record keeps itself.
+- Learn today's characters (parts, meaning, then write from memory with each stroke checked) and words (hear, say, quick check).
+- Listen to sentences made of words you know, audio first, text after.
+- Shadow and speak out loud, recording yourself.
+- Read today's short reading, write a few sentences with yesterday's words.
+- The record keeps itself. The next day's session is built automatically from your settings and what you learned today.
 
 **Long term (check monthly):**
 
-- Check the **Goal & path** page: are you ahead of plan, on track, or behind? Is the arrival month moving closer?
+- Check the **Progress** page: are you ahead of plan, on track, or behind? Is the arrival month moving closer?
 - Move through the stages by passing their checks.
 - **Monthly self-test** on the 1st: a 2-minute recorded monologue, the tone pair quiz, your word count. Compare with last month.
 - **Track hours by skill**: listening should be the largest share. Log practice outside the site so it counts.

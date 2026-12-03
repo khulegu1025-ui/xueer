@@ -29,7 +29,7 @@
     var v = SP.pick();
     return 'Syllables and words play recordings of native speakers. ' +
       (v ? 'Sentences use the voice <b>' + U.esc(v.name) + '</b>.' : 'This browser has no Chinese voice, so sentences play word by word from the recordings.') +
-      ' No sound? Run the sound check in <a href="#/log/settings">Log → Settings</a>.';
+      ' No sound? Run the sound check in <a href="#/log/sound">Settings → Sound and voice</a>.';
   }
 
   function guideTab() {
@@ -129,7 +129,7 @@
       if (v === q1.item.n) b.classList.add('right');
       else if (v === n) b.classList.add('wrong');
     });
-    U.$('[data-q1fb]', root).innerHTML = '<p style="margin:0">' + (right ? 'Right. ' : 'It was tone ' + q1.item.n + '. ') + U.hz(q1.item.hz, q1.item.py) + ' ' + U.py(q1.item.py) + ' ' + U.speakBtn(q1.item.hz) + '</p>';
+    U.$('[data-q1fb]', root).innerHTML = '<p style="margin:0">' + (right ? 'Right. ' : 'It was tone ' + q1.item.n + '. ') + U.hz(q1.item.hz, q1.item.py) + ' ' + U.py(q1.item.py) + ' ' + U.speakBtn(q1.item.hz, null, null, q1.item.py) + '</p>';
     var nx = U.$('[data-q1="next"]', root); nx.hidden = false;
     q1Score();
   }
@@ -199,7 +199,7 @@
     U.$('[data-buf]', root).textContent = '';
     U.$('[data-q2="next"]', root).hidden = true;
     q2Score();
-    SP.speak(q2.item.w[0]);
+    SP.speak(q2.item.w[0], { py: q2.item.w[1] });
   }
   function q2Score() {
     U.$('[data-q2score]', root).textContent = q2.n ? 'This round: ' + q2.ok + ' of ' + q2.n + ' right (' + Math.round(q2.ok / q2.n * 100) + '%)' : 'Listen, then choose the pair.';
@@ -219,7 +219,7 @@
     });
     var w = q2.item.w;
     U.$('[data-q2fb]', root).innerHTML = '<p style="margin:0">' + (right ? 'Right: ' : 'It was ' + pairName(q2.item.key).toLowerCase() + ': ') +
-      U.hz(w[0], w[1]) + ' ' + U.py(w[1]) + ' <span class="muted">' + U.esc(w[2]) + '</span> ' + U.speakBtn(w[0]) + '</p>';
+      U.hz(w[0], w[1]) + ' ' + U.py(w[1]) + ' <span class="muted">' + U.esc(w[2]) + '</span> ' + U.speakBtn(w[0], null, null, w[1]) + '</p>';
     U.$('[data-q2="next"]', root).hidden = false;
     U.$('[data-stats]', root).innerHTML = statsTable();
     q2Score();
@@ -402,7 +402,7 @@
     dict.item = it;
     var f = U.$('[data-dictform]', root); if (f) f.reset();
     U.$('[data-dictfb]', root).innerHTML = '';
-    if (play) SP.speak(it.zh);
+    if (play) SP.speak(it.zh, { py: it.py });
   }
   function dictCheck(ans) {
     var it = dict.item; if (!it) return;
@@ -422,7 +422,7 @@
       }
     }
     U.$('[data-dictfb]', root).innerHTML = res +
-      '<p style="margin:0">' + U.hz(it.zh, it.py) + ' ' + U.speakBtn(it.zh) + '<br>' + U.py(it.py) + '<br><span class="muted">' + U.esc(it.en) + '</span></p>';
+      '<p style="margin:0">' + U.hz(it.zh, it.py) + ' ' + U.speakBtn(it.zh, null, null, it.py) + '<br>' + U.py(it.py) + '<br><span class="muted">' + U.esc(it.en) + '</span></p>';
   }
 
   /* ---------- Page ---------- */
@@ -443,7 +443,7 @@
     if (!q) return;
     if (e.key === ' ' && !onControl) {
       e.preventDefault();
-      if (q.item) { if (tab === 'tones') SP.speak(q.item.hz, { py: q.item.py }); else SP.speak(q.item.w[0]); }
+      if (q.item) { if (tab === 'tones') SP.speak(q.item.hz, { py: q.item.py }); else SP.speak(q.item.w[0], { py: q.item.w[1] }); }
       else if (tab === 'tones') q1Next(); else q2Next();
     } else if (e.key === 'Enter' && !onControl && q.answered) {
       e.preventDefault();
@@ -491,7 +491,7 @@
       if ((t = e.target.closest('[data-t1]'))) { if (!q1.item) { q1Next(); return; } q1Answer(Number(t.getAttribute('data-t1'))); return; }
       if ((t = e.target.closest('[data-q2]'))) {
         var a2 = t.getAttribute('data-q2');
-        if (a2 === 'next' || !q2.item) q2Next(); else SP.speak(q2.item.w[0]);
+        if (a2 === 'next' || !q2.item) q2Next(); else SP.speak(q2.item.w[0], { py: q2.item.w[1] });
         return;
       }
       if ((t = e.target.closest('[data-pair]'))) { if (!q2.item) { q2Next(); return; } q2Answer(t.getAttribute('data-pair')); return; }
@@ -536,7 +536,7 @@
         var ad = t.getAttribute('data-dict');
         if (ad === 'next') { dictNew(true); var inp = U.$('[data-dictform] input', root); if (inp) inp.focus(); return; }
         if (!dict.item) dictNew(false);
-        SP.speak(dict.item.zh, ad === 'slow' ? { rate: 0.6 } : {});
+        SP.speak(dict.item.zh, ad === 'slow' ? { rate: 0.6, py: dict.item.py } : { py: dict.item.py });
       }
     });
 

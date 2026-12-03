@@ -11,7 +11,8 @@
     stage = stage == null ? S.state.profile.stage : stage;
     var i = IDX[intensity || S.state.profile.intensity];
     if (i == null) i = 1;
-    return D.plans[stage].filter(function (t) { return t.bonus || t.min[i] > 0; })
+    var skip = S.state.profile.skip || [];
+    return D.plans[stage].filter(function (t) { return (t.bonus || t.min[i] > 0) && skip.indexOf(t.id) < 0; })
       .map(function (t) { return Object.assign({}, t, { minutes: t.bonus ? 0 : t.min[i] }); });
   };
 
@@ -139,6 +140,7 @@
   L.charInfo = {};
   L.buildCharInfo = function () {
     var info = L.charInfo = {};
+    if (XE.lex) XE.lex.reset();
     D.core.forEach(function (c) { info[c.hz] = { py: c.py, en: c.en, words: [], core: true }; });
     L.allWords().forEach(function (w) {
       var chars = Array.from(w.hz).filter(U.isHan);

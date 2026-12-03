@@ -35,13 +35,13 @@
     var ch = S.state.chars[c] || {};
     var words = (info.words || []).map(function (w) {
       var wd = L.word(w) || {};
-      return '<span class="word-chip">' + U.hz(w, wd.py) + ' <span class="en">' + U.esc(wd.en || '') + '</span>' + U.speakBtn(w) + '</span>';
+      return '<span class="word-chip">' + U.hz(w, wd.py) + ' <span class="en">' + U.esc(wd.en || '') + '</span>' + U.speakBtn(w, null, null, wd.py) + '</span>';
     }).join('');
     var nxt = nextChar(c);
-    return '<div class="char-head">' + U.hz(c, info.py) + (info.py ? U.py(info.py) : '') + U.speakBtn(c) + '</div>' +
+    return '<div class="char-head">' + U.hz(c, info.py) + (info.py ? U.py(info.py) : '') + U.speakBtn(c, null, null, info.py) + '</div>' +
       '<p class="char-meaning">' + U.esc(info.en || (words ? 'Meaning comes from the words below.' : 'Not in your word lists yet. Look it up in Pleco.')) + '</p>' +
+      (XE.charKit.html(c) || (core ? '<p class="ck-why"><b>Parts:</b> <span class="zh" lang="zh-CN">' + U.esc(core.parts) + '</span>. ' + U.esc(core.hook) + '</p>' : '')) +
       '<dl class="kv">' +
-        (core ? '<dt>Parts</dt><dd class="zh" lang="zh-CN" style="font-size:1.25rem">' + U.esc(core.parts) + '</dd><dt>Memory hook</dt><dd>' + U.esc(core.hook) + '</dd>' : '<dt>Parts</dt><dd>Look for components you know. The radical is drawn in green when the strokes animate.</dd>') +
         '<dt>Strokes</dt><dd data-nstrokes>…</dd>' +
         '<dt>Your practice</dt><dd>' + (ch.practice ? U.plural(ch.practice, 'time') + ' written from memory' : 'Not written from memory yet') + (ch.learned ? '. Learned ' + U.esc(U.fmtShort(ch.learned)) : '') + '</dd>' +
       '</dl>' +
@@ -59,14 +59,7 @@
       '<div class="trainer">' +
         '<div>' +
           '<form class="char-input" data-go><input type="text" lang="zh-CN" placeholder="Type or paste a character" aria-label="Character to practise" value="' + U.esc(c) + '"><button class="btn" type="submit">Go</button></form>' +
-          '<div class="pad mzg" id="pad" role="img" aria-label="Writing pad for ' + U.esc(c) + '"></div>' +
-          '<p class="pad-status" data-status aria-live="polite">Watch it once, trace it once, then write it from memory.</p>' +
-          '<div class="row">' +
-            '<button class="btn" type="button" data-mode="animate">Watch</button>' +
-            '<button class="btn" type="button" data-mode="trace">Trace</button>' +
-            '<button class="btn primary" type="button" data-mode="recall">Write from memory</button>' +
-            '<button class="btn quiet" type="button" data-mode="show">Show</button>' +
-          '</div>' +
+          '<div data-kpad></div>' +
           '<details style="margin-top:22px;max-width:320px"><summary class="small" style="cursor:pointer">The routine for each new character</summary>' +
             '<ol class="steps small" style="margin-top:10px"><li>Say it and read the meaning.</li><li>Find the parts and read (or write) the story.</li><li>Watch once. Trace once, to feel the flow.</li><li>Air-write it with your finger, saying the parts.</li><li>Write it from memory until you get it twice.</li><li>Mark it learned. It joins your reviews.</li></ol></details>' +
         '</div>' +
@@ -74,27 +67,15 @@
       '</div>';
   }
 
-  function status(msg, cls) { var s = U.$('[data-status]', root); if (s) { s.textContent = msg; s.className = 'pad-status' + (cls ? ' ' + cls : ''); } }
-
-  function makeWriter(c) {
-    var box = U.$('#pad', root);
-    if (!window.HanziWriter) { box.innerHTML = '<p class="small" style="padding:16px">The stroke engine did not load. Check your internet connection and reload.</p>'; return; }
-    var size = box.clientWidth || 320;
-    writer = HanziWriter.create(box, c, {
-      width: size, height: size, padding: 18,
-      showOutline: true, showCharacter: true,
-      strokeColor: U.cssVar('--ink'), radicalColor: U.cssVar('--jade'), outlineColor: U.cssVar('--line'),
-      drawingColor: U.cssVar('--ink'), highlightColor: U.cssVar('--jade'), drawingWidth: 10,
-      strokeAnimationSpeed: 1, delayBetweenStrokes: 220,
-      onLoadCharDataSuccess: function (data) {
-        var n = U.$('[data-nstrokes]', root); if (n) n.textContent = data.strokes.length;
-        strip(data);
-      },
-      onLoadCharDataError: function () {
-        status('No stroke data for "' + c + '". It may not be a standard simplified character, or you are offline.', 'bad');
-        var n = U.$('[data-nstrokes]', root); if (n) n.textContent = 'unknown';
-      }
-    });
+  /* Re-draw the info column, keeping a story being typed. */
+  function refreshInfo() {
+    var info = U.$('[data-info]', root);
+    if (!info || U.$('textarea:focus', info)) return;
+    var story = U.$('[data-story]', info).value;
+    info.innerHTML = infoHtml(cur);
+    U.$('[data-story]', info).value = story;
+    XE.charKit.paint(info);
+    reloadStrip();
   }
 
   function strip(data) {
@@ -119,31 +100,6 @@
     });
   }
 
-  function runMode(m) {
-    if (!writer) return;
-    try { writer.cancelQuiz(); } catch (e) {}
-    if (m === 'animate') { writer.showOutline(); status('Watch the order and direction. Green is the radical.'); writer.animateCharacter(); }
-    if (m === 'show') { writer.showOutline(); writer.showCharacter(); status('Shown. Try writing it from memory next.'); }
-    if (m === 'trace' || m === 'recall') {
-      if (m === 'trace') writer.showOutline(); else writer.hideOutline();
-      writer.hideCharacter();
-      status(m === 'trace' ? 'Trace over the outline, stroke by stroke.' : 'Write it from memory. A hint appears after 3 misses on one stroke.');
-      writer.quiz({
-        showHintAfterMisses: m === 'trace' ? 2 : 3, leniency: 1.2,
-        onMistake: function (d) { status('Stroke ' + (d.strokeNum + 1) + ' is off. Check its direction and where it starts.', 'bad'); },
-        onCorrectStroke: function (d) { status(d.strokesRemaining ? U.plural(d.strokesRemaining, 'stroke') + ' to go.' : 'Done.', 'good'); },
-        onComplete: function (d) {
-          if (m === 'recall') {
-            L.practiced(cur);
-            var ok = d.totalMistakes <= 2;
-            status((d.totalMistakes ? 'Finished with ' + U.plural(d.totalMistakes, 'mistake') + '.' : 'Perfect, from memory.') + (ok && !L.isLearned(cur) ? ' You can mark it as learned.' : ' Do it once more.'), ok ? 'good' : 'bad');
-            var info = U.$('[data-info]', root); if (info && !U.$('textarea:focus', info)) { var story = U.$('[data-story]', info).value; info.innerHTML = infoHtml(cur); U.$('[data-story]', info).value = story; reloadStrip(); }
-          } else status('Traced with ' + U.plural(d.totalMistakes, 'mistake') + '. Now try it from memory.', 'good');
-        }
-      });
-    }
-  }
-
   function reloadStrip() {
     if (!window.HanziWriter) return;
     HanziWriter.loadCharacterData(cur).then(function (data) {
@@ -156,8 +112,20 @@
     cur = c; lastChar = c;
     var body = U.$('[data-body]', root);
     body.innerHTML = trainerHtml(c);
-    makeWriter(c);
-    if (!U.reducedMotion()) setTimeout(function () { if (writer && cur === c) runMode('animate'); }, 400);
+    if (writer) writer.destroy();
+    var box = U.$('[data-kpad]', body);
+    var size = Math.max(220, Math.min(320, (box.clientWidth || 320), window.innerWidth - 48));
+    writer = XE.charKit.pad(box, c, {
+      size: size, start: 'watch',
+      onResult: function (r) {
+        L.practiced(cur);
+        var st = U.$('.wp-status', box);
+        if (st && r.ok && !L.isLearned(cur)) st.textContent += ' You can mark it as learned.';
+        refreshInfo();
+      }
+    });
+    XE.charKit.paint(body);
+    reloadStrip();
   }
 
   /* ---------- Theory ---------- */
@@ -236,21 +204,19 @@
     if (tab === 'lists') body.innerHTML = listsHtml();
 
     main.addEventListener('click', function (e) {
-      var m = e.target.closest('[data-mode]');
-      if (m) return runMode(m.getAttribute('data-mode'));
       if (e.target.closest('[data-learn]')) {
         L.learnChar(cur);
         U.toast(cur + ' learned. It will come back in your reviews.');
         L.markTask('chars');
         var nx = nextChar(cur);
-        var info = U.$('[data-info]', root); info.innerHTML = infoHtml(cur); reloadStrip();
+        refreshInfo();
         var qn = U.$('.queue-nav', root); if (qn) qn.outerHTML = queueNav(cur);
         if (nx) { var a = U.$('a[href="#/hanzi/' + encodeURIComponent(nx) + '"].btn', root); if (a) a.focus(); }
         return;
       }
       if (e.target.closest('[data-unlearn]')) {
         L.unlearnChar(cur);
-        var info2 = U.$('[data-info]', root); info2.innerHTML = infoHtml(cur); reloadStrip();
+        refreshInfo();
         var qn2 = U.$('.queue-nav', root); if (qn2) qn2.outerHTML = queueNav(cur);
       }
     });
@@ -274,5 +240,5 @@
     S.save();
   }, 500);
 
-  XE.pages.hanzi = { title: 'Characters', render: render, leave: function () { writer = null; } };
+  XE.pages.hanzi = { title: 'Characters', render: render, leave: function () { if (writer) writer.destroy(); writer = null; } };
 })(window.XE);

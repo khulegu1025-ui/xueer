@@ -85,6 +85,9 @@
 结婚|jiéhūn|to get married|3
 年轻|niánqīng|young|3
 老|lǎo|old|3
+你们|nǐmen|you (plural)|1
+他们|tāmen|they (male or mixed)|1
+她们|tāmen|they (female)|1
 `),
     T('numbers', 'Numbers & measure words', '数字', `
 一|yī|one|1
@@ -125,9 +128,12 @@
 元|yuán|yuan (formal)|3
 角|jiǎo|0.1 yuan; corner|3
 分|fēn|minute; point; 0.01 yuan|3
+岁|suì|years old|1
+遍|biàn|time(s), from start to finish|2
 `),
     T('time', 'Time & dates', '时间', `
 今天|jīntiān|today|1
+今年|jīnnián|this year|1
 明天|míngtiān|tomorrow|1
 昨天|zuótiān|yesterday|1
 年|nián|year|1
@@ -168,6 +174,10 @@
 然后|ránhòu|then; after that|3
 终于|zhōngyú|finally|3
 突然|tūrán|suddenly|3
+以后|yǐhòu|after; later|2
+明年|míngnián|next year|2
+早|zǎo|early|2
+晚|wǎn|late|2
 `),
     T('food', 'Food & drink', '吃喝', `
 吃|chī|to eat|1
@@ -195,6 +205,7 @@
 菜单|càidān|menu|3
 服务员|fúwùyuán|waiter; attendant|2
 杯子|bēizi|cup; glass|1
+杯|bēi|cup of (measure word)|1
 碗|wǎn|bowl|3
 盘子|pánzi|plate|3
 筷子|kuàizi|chopsticks|3
@@ -204,6 +215,10 @@
 渴|kě|thirsty|3
 饱|bǎo|full (after eating)|3
 新鲜|xīnxiān|fresh|3
+饭|fàn|meal; cooked rice|1
+早饭|zǎofàn|breakfast|2
+午饭|wǔfàn|lunch|2
+晚饭|wǎnfàn|dinner|2
 `),
     T('places', 'Places & directions', '地方', `
 中国|Zhōngguó|China|1
@@ -252,6 +267,16 @@
 地图|dìtú|map|3
 世界|shìjiè|world|3
 河|hé|river|3
+这儿|zhèr|here|1
+那儿|nàr|there|1
+里面|lǐmiàn|inside|2
+外面|wàimiàn|outside|2
+下面|xiàmiàn|below; under|2
+前|qián|front; forward|2
+左|zuǒ|left|2
+右|yòu|right|2
+门口|ménkǒu|doorway; entrance|2
+国|guó|country|2
 `),
     T('travel', 'Transport & travel', '交通', `
 去|qù|to go|1
@@ -283,6 +308,9 @@
 送|sòng|to give (gift); to see off|2
 带|dài|to bring; to take along|3
 搬|bān|to move (house, objects)|3
+车|chē|vehicle; car|1
+火车|huǒchē|train|2
+师傅|shīfu|driver, repairman (polite address)|3
 `),
     T('daily', 'Home & daily routine', '日常', `
 起床|qǐchuáng|to get up|2
@@ -324,6 +352,11 @@
 信|xìn|letter|3
 报纸|bàozhǐ|newspaper|2
 新闻|xīnwén|news|3
+电|diàn|electricity; battery|2
+加|jiā|to add|2
+发|fā|to send|2
+网上|wǎngshang|online|3
+扫|sǎo|to scan; to sweep|3
 `),
     T('study', 'Study & work', '学习工作', `
 学习|xuéxí|to study|1
@@ -372,6 +405,12 @@
 开始|kāishǐ|to begin|2
 结束|jiéshù|to end|3
 准备|zhǔnbèi|to prepare|2
+学|xué|to study; to learn|1
+汉字|Hànzì|Chinese character|1
+英语|Yīngyǔ|English (language)|2
+歌|gē|song|2
+好听|hǎotīng|nice to listen to|2
+口语|kǒuyǔ|spoken language|3
 `),
     T('life', 'Living in China', '生活', `
 房子|fángzi|house; flat|2
@@ -714,6 +753,7 @@
 找|zhǎo|to look for; give change|2
 用|yòng|to use|3
 花|huā|flower; to spend|3
+鞋|xié|shoe|2
 `),
     T('health', 'Health & body', '身体', `
 身体|shēntǐ|body; health|2
@@ -736,11 +776,14 @@
 运动|yùndòng|sport; to exercise|2
 锻炼|duànliàn|to work out|3
 跑步|pǎobù|to run; jog|2
+跑|pǎo|to run|2
 胖|pàng|fat|3
 瘦|shòu|thin|3
 高|gāo|tall; high|2
 矮|ǎi|short (height)|3
 个子|gèzi|height; build|3
+头|tóu|head|2
+重|zhòng|heavy|3
 `),
     T('nature', 'Weather & nature', '天气', `
 天气|tiānqì|weather|1
@@ -763,6 +806,11 @@
 鸟|niǎo|bird|3
 马|mǎ|horse|3
 熊猫|xióngmāo|panda|3
+天|tiān|day; sky|1
+春天|chūntiān|spring|3
+夏天|xiàtiān|summer|3
+秋天|qiūtiān|autumn|3
+冬天|dōngtiān|winter|3
 `),
     T('fun', 'Hobbies & free time', '爱好', `
 喜欢|xǐhuan|to like|1
@@ -773,10 +821,12 @@
 玩|wán|to play; have fun|2
 看|kàn|to look; watch; read|1
 看见|kànjiàn|to see|1
+见|jiàn|to see; to meet|1
 电影|diànyǐng|film|1
 音乐|yīnyuè|music|3
 唱歌|chàng gē|to sing|2
 跳舞|tiàowǔ|to dance|2
+跳|tiào|to jump|2
 游泳|yóuyǒng|to swim|2
 打篮球|dǎ lánqiú|to play basketball|2
 踢足球|tī zúqiú|to play football|2
@@ -872,6 +922,8 @@
 注意|zhùyì|to pay attention|3
 小心|xiǎoxīn|to be careful|3
 祝|zhù|to wish|3
+帮|bāng|to help|2
+看法|kànfǎ|view; opinion|3
 `),
     T('grammar', 'Grammar & linking words', '虚词', `
 的|de|(possessive / describing particle)|1
@@ -936,6 +988,9 @@
 越|yuè|the more…|3
 像|xiàng|to resemble; like|3
 极|jí|extremely|3
+没|méi|not (did not; have not)|1
+有点儿|yǒudiǎnr|a bit (often negative)|2
+常常|chángcháng|often|2
 `)
   ];
 

@@ -14,7 +14,11 @@
         newWords: 10, newChars: 5, newCardsPerDay: 20, production: false,
         toneColors: true, voiceURI: '', rate: 0.85, autoplay: true, autoSync: false,
         audio: 'auto',    // auto (recordings for words, voice for sentences) | recordings | voice
-        targetDate: ''    // optional date to be work-ready by
+        targetDate: '',   // optional date to be work-ready by
+        focus: 'balanced', // work | life | balanced: which topics and scenes come first
+        pinyin: 'show',   // show | tap (hidden until you tap a line) | hide
+        handwriting: true, // write new characters from memory, with each stroke checked
+        skip: []          // plan blocks you have turned off
       },
       days: {},        // 'YYYY-MM-DD' -> day record
       cards: {},       // id -> review card
@@ -26,6 +30,7 @@
       journal: [],     // { id, date, prompt, text, fixed, learned, updatedAt }
       custom: [],      // { hz, py, en, note, added }
       toneStats: {},   // '1-4' -> { n, ok }
+      sentUse: {},     // sentence index -> last day it was in a daily plan
       backup: { lastExport: null, lastSync: null }
     };
   }
@@ -108,6 +113,8 @@
       ['reviews', 'newCards', 'shadow', 'reads', 'words'].forEach(function (f) { x[f] = Math.max(x[f] || 0, y[f] || 0); });
       x.chars = Array.from(new Set([].concat(x.chars || [], y.chars || [])));
       if (y.charQueue && !x.charQueue) x.charQueue = y.charQueue;
+      if (y.plan && (!x.plan || (y.plan.made || '') > (x.plan.made || ''))) x.plan = y.plan;
+      if (y.draft && !x.draft) x.draft = y.draft;
       // Other practice: union by id; a removal on either side wins.
       if (y.extra && y.extra.length) {
         var ex = {};
@@ -138,6 +145,8 @@
       if (!x || (y.count || 0) > (x.count || 0)) out.reading[k] = y;
     });
     Object.keys(b.resources || {}).forEach(function (k) { if (bNewer || !out.resources[k]) out.resources[k] = b.resources[k]; });
+    out.sentUse = out.sentUse || {};
+    Object.keys(b.sentUse || {}).forEach(function (k) { if (!out.sentUse[k] || b.sentUse[k] > out.sentUse[k]) out.sentUse[k] = b.sentUse[k]; });
     Object.keys(b.toneStats || {}).forEach(function (k) {
       var x = out.toneStats[k], y = b.toneStats[k];
       if (!x || (y.n || 0) > (x.n || 0)) out.toneStats[k] = y;

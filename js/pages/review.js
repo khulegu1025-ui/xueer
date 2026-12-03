@@ -2,17 +2,11 @@
 (function (XE) {
   'use strict';
   var U = XE.U, S = XE.store, L = XE.L, R = XE.srs;
-  var root = null, sess = null, keyHandler = null, pad = null;
-  var KIND = { w: 'Word: read it aloud', p: 'Production: say it in Chinese', c: 'Character: write it from memory' };
-  var GRADES = [[1, 'Again', 'again'], [2, 'Hard', ''], [3, 'Good', ''], [4, 'Easy', '']];
-
-  function blanked(c, words) {
-    return words.slice(0, 4).map(function (w) { return w.split(c).join('＿'); }).join('　');
-  }
+  var root = null, sess = null;
 
   /* ---------- Overview ---------- */
   function overview() {
-    sess = null;
+    if (sess) { sess.destroy(); sess = null; }
     var c = R.counts(), p = S.state.profile, t = U.today();
     var forecast = [];
     for (var i = 1; i <= 7; i++) {
@@ -69,98 +63,20 @@
 
   /* ---------- Session ---------- */
   function start() {
-    var q = R.queue();
-    if (!q.length) return overview();
-    sess = { queue: q, shown: false, done: 0, started: Date.now(), total: q.length, again: 0 };
-    showCard();
+    if (!R.queue().length) return overview();
+    if (sess) sess.destroy();
+    sess = XE.reviewer.mount(root, { onFinish: finish, onQuit: function () { sess = null; overview(); } });
   }
 
-  function current() { return S.state.cards[sess.queue[0]]; }
-
-  function showCard() {
-    pad = null;
-    var c = current();
-    if (!c) return finish();
-    sess.shown = false;
-    var front;
-    if (c.kind === 'w') front = '<span class="zh rv-front" lang="zh-CN">' + U.esc(c.hz) + '</span>';
-    else if (c.kind === 'p') front = '<span class="rv-front en">' + U.esc(c.en) + '</span>';
-    else {
-      var info = L.charInfo[c.hz] || {};
-      front = '<span class="py" style="font-size:var(--s3)">' + U.esc(c.py) + '</span><span class="rv-extra" style="font-size:var(--s1)">' + U.esc(c.en) + '</span>' +
-        (info.words && info.words.length ? '<span class="zh" lang="zh-CN" style="font-size:1.6rem;color:var(--ink-2)">' + U.esc(blanked(c.hz, info.words)) + '</span>' : '') +
-        '<div class="rv-mini-pad mzg" data-pad hidden></div>' +
-        '<button class="btn sm quiet" type="button" data-write>Write it on the pad</button>';
-    }
-    root.innerHTML = '<div class="review-stage">' +
-      '<div class="rv-top"><span>' + (sess.queue.length) + ' left</span><span>' + sess.done + ' done</span><a href="#/review" data-quit>End session</a></div>' +
-      '<div class="rv-card" aria-live="polite"><span class="rv-kind">' + KIND[c.kind] + (c.state === 'new' ? ', new card' : '') + '</span>' + front + '<div data-ans></div></div>' +
-      '<div data-actions><button class="btn primary" type="button" data-reveal style="margin-top:18px;min-width:220px">Reveal <span class="kbd">Space</span></button></div>' +
-    '</div>';
-    var rb = U.$('[data-reveal]', root); if (rb) rb.focus();
-  }
-
-  function reveal() {
-    if (!sess || sess.shown) return;
-    sess.shown = true;
-    var c = current();
-    var ans = U.$('[data-ans]', root);
-    var info = L.charInfo[c.hz] || {};
-    var html = '<div class="rv-ans">';
-    if (c.kind !== 'w') html += U.hz(c.hz, c.py);
-    html += U.py(c.py) + (c.kind !== 'p' ? '<span class="en">' + U.esc(c.en) + '</span>' : '') + '</div>' +
-      '<div class="row" style="justify-content:center">' + U.speakBtn(c.hz) + (c.kind !== 'p' ? '' : '') + '<a class="small" href="#/hanzi/' + encodeURIComponent(Array.from(c.hz)[0]) + '">Strokes</a></div>';
-    if (c.kind === 'c' && info.words && info.words.length) html += '<p class="rv-extra zh" lang="zh-CN">' + U.esc(info.words.slice(0, 5).join('　')) + '</p>';
-    ans.innerHTML = html;
-    if (c.kind === 'w') { var f = U.$('.rv-front', root); if (f) f.outerHTML = U.hz(c.hz, c.py, 'rv-front'); }
-    if (c.kind === 'c') {
-      if (pad) { try { pad.cancelQuiz(); pad.showCharacter(); pad.showOutline(); } catch (e) {} }
-      else drawPad(c.hz, 'animate');
-      var wb = U.$('[data-write]', root); if (wb) wb.remove();
-    }
-    if (S.state.profile.autoplay) XE.speech.speak(c.hz, { py: c.py });
-
-    U.$('[data-actions]', root).innerHTML = '<div class="grades">' + GRADES.map(function (g) {
-      var ivl = R.schedule(c, g[0]).ivl;
-      return '<button class="btn ' + g[2] + '" type="button" data-grade="' + g[0] + '">' + g[1] + ' <small>' + R.label(ivl) + ' <span class="kbd">' + g[0] + '</span></small></button>';
-    }).join('') + '</div>';
-    U.$('[data-grade="3"]', root).focus();
-  }
-
-  function drawPad(ch, mode) {
-    var box = U.$('[data-pad]', root);
-    if (!box || !window.HanziWriter) return;
-    box.hidden = false;
-    pad = HanziWriter.create(box, ch, {
-      width: 160, height: 160, padding: 10, showCharacter: false, showOutline: mode === 'animate',
-      strokeColor: U.cssVar('--ink'), outlineColor: U.cssVar('--line'), drawingColor: U.cssVar('--ink'), highlightColor: U.cssVar('--jade'),
-      drawingWidth: 7, strokeAnimationSpeed: 1.3, delayBetweenStrokes: 120
-    });
-    if (mode === 'animate') pad.animateCharacter();
-    else pad.quiz({ showHintAfterMisses: 3, onComplete: function (d) { U.toast(d.totalMistakes ? 'Done with ' + U.plural(d.totalMistakes, 'mistake') + '.' : 'Perfect from memory.'); } });
-  }
-
-  function grade(g) {
-    if (!sess || !sess.shown) return;
-    var c = current();
-    var again = R.grade(c, g);
-    sess.done++;
-    sess.queue.shift();
-    if (again) { sess.again++; sess.queue.splice(Math.min(sess.queue.length, 3), 0, c.id); }
-    showCard();
-  }
-
-  function finish() {
-    var mins = Math.max(1, Math.round((Date.now() - sess.started) / 60000));
-    L.markTask('review');
+  function finish(sum) {
+    sess = null;
     var c = R.counts();
     root.innerHTML = '<div class="review-stage"><div class="rv-card">' + U.seal('完', 'review' + U.today()).replace('class="seal"', 'class="seal" style="--size:64px;font-size:40px"') +
-      '<h2 style="margin-top:10px">Session done</h2><p>' + U.plural(sess.done, 'answer') + ' in about ' + U.plural(mins, 'minute') + '. ' +
-      (sess.again ? sess.again + ' came back for another try, which is exactly how memory gets built.' : 'No misses.') + '</p>' +
+      '<h2 style="margin-top:10px">Session done</h2><p>' + U.plural(sum.done, 'answer') + ' in about ' + U.plural(sum.minutes || 1, 'minute') + '. ' +
+      (sum.again ? sum.again + ' came back for another try, which is exactly how memory gets built.' : (sum.done ? 'No misses.' : '')) + '</p>' +
       '<p class="muted">Tomorrow: ' + U.plural(R.active().filter(function (x) { return x.state !== 'new' && x.due === U.addDays(U.today(), 1); }).length, 'card') + ' due.</p>' +
       '<div class="row" style="justify-content:center"><a class="btn primary" href="#/today">Back to today</a>' + (c.due + c.newToday ? '<button class="btn" type="button" data-start>Keep going (' + (c.due + c.newToday) + ')</button>' : '') + '</div>' +
       '</div></div>';
-    sess = null;
   }
 
   function render(main) {
@@ -169,11 +85,6 @@
 
     main.addEventListener('click', function (e) {
       if (e.target.closest('[data-start]')) return start();
-      if (e.target.closest('[data-reveal]')) return reveal();
-      var g = e.target.closest('[data-grade]');
-      if (g) return grade(Number(g.getAttribute('data-grade')));
-      if (e.target.closest('[data-quit]')) { e.preventDefault(); return overview(); }
-      if (e.target.closest('[data-write]')) { e.target.closest('[data-write]').remove(); drawPad(current().hz, 'quiz'); return; }
       if (e.target.closest('[data-prod]')) { var n = R.addProductionForKnown(); U.toast(n ? 'Added ' + U.plural(n, 'production card') + '.' : 'No words are ready yet (they need a week of successful reviews).'); return overview(); }
       var rm = e.target.closest('[data-remove]');
       if (rm) {
@@ -196,18 +107,10 @@
       if (e.target.hasAttribute('data-q')) deckList(e.target.value);
     }, 200));
 
-    keyHandler = function (e) {
-      if (!sess) return;
-      var tag = (e.target.tagName || '').toLowerCase();
-      if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
-      if (!sess.shown && (e.key === ' ' || e.key === 'Enter')) { e.preventDefault(); reveal(); }
-      else if (sess.shown && /^[1-4]$/.test(e.key)) { e.preventDefault(); grade(Number(e.key)); }
-    };
-    document.addEventListener('keydown', keyHandler);
   }
 
   XE.pages.review = {
     title: 'Review', render: render,
-    leave: function () { document.removeEventListener('keydown', keyHandler); sess = null; pad = null; }
+    leave: function () { if (sess) sess.destroy(); sess = null; }
   };
 })(window.XE);

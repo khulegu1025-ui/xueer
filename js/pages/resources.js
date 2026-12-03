@@ -47,7 +47,7 @@
   function paint(main) {
     var cur = S.state.profile.stage;
     var types = Object.keys(D.resourceTypes).filter(function (t) { return D.resources.some(function (r) { return r.type === t; }); });
-    main.innerHTML = U.pageHead('资源', 'Resources', 'Channels, podcasts, readers, apps and people, chosen for each stage, with how to use each one.') +
+    main.innerHTML = U.pageHead('资源', 'Library', 'Channels, podcasts, readers, apps and people, chosen for each stage, with how to use each one.') +
       '<p class="measure muted">YouTube links open a search for the channel, because channel addresses change. Check that the channel name matches before you subscribe.</p>' +
       '<section aria-labelledby="h-lineup" style="margin-bottom:30px;max-width:760px"><h2 class="h" id="h-lineup">Your lineup</h2><div data-lineup>' + lineupHtml() + '</div></section>' +
       '<div class="toolbar"><span class="small muted">Stage</span><div class="chips">' +
@@ -82,5 +82,5 @@
     });
   }
 
-  XE.pages.resources = { title: 'Resources', render: render };
+  XE.pages.resources = { title: 'Library', render: render };
 })(window.XE);
