@@ -159,26 +159,34 @@
     return low[U.hashStr(U.today()) % low.length].id;
   }
 
+  /* How much each word counts when choosing sentences: cards due today 3, words from the last week 2,
+     then `second` 4 and `first` 5 (the words the day is about). */
+  function weightsFor(first, second) {
+    var t = U.today(), weights = {};
+    XE.srs.active().forEach(function (c) {
+      if (c.kind !== 'w' && c.kind !== 'p') return;
+      if (c.state !== 'new' && c.due <= t) weights[c.hz] = Math.max(weights[c.hz] || 0, 3);
+      else if (c.added && !c.known && U.daysBetween(c.added, t) <= 7) weights[c.hz] = Math.max(weights[c.hz] || 0, 2);
+    });
+    second.forEach(function (w) { weights[w] = 4; });
+    first.forEach(function (w) { weights[w] = 5; });
+    return weights;
+  }
+
   function build(rec) {
     var t = U.today(), yw = DY.yesterdayWords();
     var words = todayWords(), chars = todayChars(rec);
     var known = DY.known();
     words.forEach(function (w) { known.add(w); });
 
-    // Weights: yesterday's words most, then today's new words, then cards due today, then the last week's words.
-    var weights = {};
-    XE.srs.active().forEach(function (c) {
-      if (c.kind !== 'w' && c.kind !== 'p') return;
-      if (c.state !== 'new' && c.due <= t) weights[c.hz] = Math.max(weights[c.hz] || 0, 3);
-      else if (c.added && !c.known && U.daysBetween(c.added, t) <= 7) weights[c.hz] = Math.max(weights[c.hz] || 0, 2);
-    });
-    words.forEach(function (w) { weights[w] = 4; });
-    yw.words.forEach(function (w) { weights[w] = 5; });
+    // Yesterday's words most, then today's new words.
+    var weights = weightsFor(yw.words, words);
 
     var i = lvl(), taken = new Set();
     var listen = pickSet(COUNTS.listen[i], weights, known, taken, yw.words);
     var shadow = pickSet(COUNTS.shadow[i], weights, known, taken);
-    var read = pickSet(COUNTS.read[i], weights, known, taken, yw.words);
+    // In the sound reset you know few words, so the reading is shorter.
+    var read = pickSet(prof().stage === 0 ? [3, 4, 5][i] : COUNTS.read[i], weights, known, taken, yw.words);
 
     var use = S.state.sentUse || (S.state.sentUse = {});
     listen.concat(shadow, read).forEach(function (k) { if (!use[k] || use[k] < t) use[k] = t; });
@@ -235,6 +243,34 @@
   /* For the reading list: how much of a text you already know. */
   DY.textKnown = function (t, known) {
     return DY.analyze(t.lines.map(function (l) { return l[0]; }).join(''), known);
+  };
+
+  /* ---------- Keep going: more practice after the day's session ---------- */
+
+  /* Words added to your reviews today (today's words and any extra ones), not words you already knew. */
+  DY.addedToday = function () {
+    var t = U.today();
+    return XE.srs.active().filter(function (c) { return c.kind === 'w' && !c.known && c.added === t; }).map(function (c) { return c.hz; });
+  };
+
+  /* The next n new words after today's, in course order. Added today, they come back tomorrow
+     with yesterday's words in listening and reading. */
+  DY.moreWords = function (n) { return nextWords(n, DY.plan().words); };
+
+  /* n more sentences made from words you know, none of them used today. Each of today's words gets
+     a sentence first, then yesterday's. Returns sentence indices (fewer than n when your words run out). */
+  DY.moreSentences = function (n) {
+    var rec = S.day(), plan = DY.plan(), t = U.today();
+    var today = DY.addedToday().concat(plan.words).filter(function (w, i, a) { return a.indexOf(w) === i; });
+    var known = DY.known();
+    today.forEach(function (w) { known.add(w); });
+    var taken = new Set([].concat(plan.listen, plan.shadow, plan.read, rec.moreUsed || []));
+    var got = pickSet(n, weightsFor(today, plan.yesterday || []), known, taken, today.concat(plan.yesterday || []));
+    rec.moreUsed = (rec.moreUsed || []).concat(got);
+    var use = S.state.sentUse || (S.state.sentUse = {});
+    got.forEach(function (k) { if (!use[k] || use[k] < t) use[k] = t; });
+    S.save();
+    return got;
   };
 
   /* Level-1 words for "mark the words I already know" when you start with some Chinese. */

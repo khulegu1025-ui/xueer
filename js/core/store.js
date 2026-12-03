@@ -115,6 +115,7 @@
       if (y.charQueue && !x.charQueue) x.charQueue = y.charQueue;
       if (y.plan && (!x.plan || (y.plan.made || '') > (x.plan.made || ''))) x.plan = y.plan;
       if (y.draft && !x.draft) x.draft = y.draft;
+      if (y.moreUsed) x.moreUsed = Array.from(new Set([].concat(x.moreUsed || [], y.moreUsed)));
       // Other practice: union by id; a removal on either side wins.
       if (y.extra && y.extra.length) {
         var ex = {};
