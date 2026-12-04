@@ -311,7 +311,9 @@ One short piece a day, from a prompt matched to your stage (the site rotates the
 | 3 | Retell what you watched; explain an opinion with 因为, 所以, 虽然, 但是 | about 180 |
 | 4–5 | Imitate native texts: copy a paragraph you like, then write your own with the same structure | 300–450 |
 
-**The correction loop:** say it out loud first (that is your speaking practice), type it with the pinyin keyboard, get it corrected (tutor, language partner, or an AI with the "correction request" the site copies for you), save the corrected version and one line of what you learned. Mistakes you write down are mistakes you stop making.
+**The correction loop:** say it out loud first (that is your speaking practice), type it with the pinyin keyboard, press **Check my writing** and fix what it marks, then get it corrected (tutor, language partner, or an AI with the "correction request" the site copies for you), save the corrected version and one line of what you learned. Mistakes you write down are mistakes you stop making.
+
+**The writing checker** gives feedback in the moment, which is when it sticks. It knows about 30 of the mistakes beginners make most and explains each one with the fix: characters that sound the same and get picked wrongly from the keyboard (再见, not 在见; 在家, not 再家; 坐飞机, not 做飞机), 是 before an adjective (我很好, not 我是很好), word order (我明天去北京; 我在北京工作), 吗 with a question word or with 是不是, measure words (三个朋友, 两本书), 二 and 两, 不 and 没 (我昨天没去; never 没是 or 不有), 了 after 没, 的 and 得 (说得很好), 和 joining sentences, 也 and 都 after the subject, 很 in 比 comparisons, 有点儿 before adjectives, ages without 有, 太…了, and Chinese punctuation. Red means a mistake, amber means "usually wrong, check it", blue is a tip. It never guesses at meaning, so a sentence it passes can still say something you did not intend: that is what the tutor or AI correction is for.
 
 ---
 
