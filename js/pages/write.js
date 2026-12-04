@@ -3,7 +3,7 @@
   'use strict';
   var U = XE.U, S = XE.store, L = XE.L, D = XE.data, SP = XE.speech;
   var DRAFT = 'xueer.draft';
-  var root = null, offset = 0;
+  var root = null, offset = 0, checking = false;
   var TARGET = [20, 50, 100, 180, 300, 450];
   var LEVEL = ['a complete beginner', 'a beginner (around HSK 1 to 2)', 'a lower intermediate learner (around HSK 3)', 'an intermediate learner (around HSK 4)', 'an upper intermediate learner (around HSK 5)', 'an advanced learner (HSK 6 and above)'];
   var METHOD = [
@@ -86,12 +86,14 @@
         '<form data-entry-form class="stack">' +
           '<label class="field"><span class="sr">Your text</span><textarea name="text" rows="8" lang="zh-CN" style="font-family:var(--kai);font-size:1.3rem;line-height:1.7" placeholder="在这里写…">' + U.esc(draft) + '</textarea></label>' +
           '<p class="counter" data-counter aria-live="polite">' + counterText(draft) + '</p>' +
-          '<div class="row"><button class="btn primary" type="submit">Save entry</button>' +
+          '<div class="row"><button class="btn" type="button" data-act="check">Check my writing</button>' +
+          '<button class="btn primary" type="submit">Save entry</button>' +
           '<button class="btn" type="button" data-act="copynew">Copy correction request</button>' +
           '<button class="btn quiet" type="button" data-act="say">Read it aloud</button>' +
           '<button class="btn quiet" type="button" data-act="another">Another prompt</button></div>' +
         '</form>' +
-        '<p class="small muted" style="margin-top:10px">The draft is kept in this browser until you save. "Copy correction request" puts your text and clear instructions on the clipboard, ready to paste into a tutor chat or an AI assistant.</p>' +
+        '<div data-gc></div>' +
+        '<p class="small muted" style="margin-top:10px">"Check my writing" marks common mistakes straight away and explains each one. The draft is kept in this browser until you save. "Copy correction request" puts your text and clear instructions on the clipboard, ready to paste into a tutor chat or an AI assistant for a full correction.</p>' +
       '</section>' +
       '<aside><h2 class="h">How to type Chinese</h2><dl class="defs" style="grid-template-columns:1fr;gap:4px">' +
         '<dt>Windows</dt><dd>Settings → Time &amp; language → Language &amp; region → Add a language → Chinese (Simplified, China). It includes Microsoft Pinyin. Switch keyboards with Windows key + Space.</dd>' +
@@ -106,13 +108,25 @@
     paintPrompt();
 
     var ta = U.$('textarea[name="text"]', root);
+    checking = false;
+    function paintGc() { var box = U.$('[data-gc]', root); if (box) box.innerHTML = checking ? XE.grammar.html(XE.grammar.check(ta.value), { use: true }) : ''; }
     var saveDraft = U.debounce(function () { setDraft(ta.value); }, 400);
-    ta.addEventListener('input', function () { U.$('[data-counter]', root).textContent = counterText(ta.value); saveDraft(); });
+    var recheck = U.debounce(paintGc, 400);
+    ta.addEventListener('input', function () { U.$('[data-counter]', root).textContent = counterText(ta.value); saveDraft(); if (checking) recheck(); });
 
     main.addEventListener('click', function (e) {
+      if (e.target.closest('[data-gc-use]')) {
+        ta.value = XE.grammar.check(ta.value).fixed;
+        setDraft(ta.value);
+        U.$('[data-counter]', root).textContent = counterText(ta.value);
+        paintGc();
+        U.toast('Your text now uses the suggested version. Read it aloud once, then save it.');
+        return;
+      }
       var a = e.target.closest('[data-act]');
       if (a) {
         var act = a.getAttribute('data-act');
+        if (act === 'check') { checking = true; paintGc(); var box = U.$('[data-gc]', root); if (box) box.scrollIntoView({ block: 'nearest', behavior: U.reducedMotion() ? 'auto' : 'smooth' }); }
         if (act === 'another') { offset++; paintPrompt(); }
         if (act === 'say') { if (ta.value.trim()) SP.speak(ta.value.trim()); else U.toast('Write something first.'); }
         if (act === 'copynew') {
@@ -147,6 +161,7 @@
         L.markTask('write');
         setDraft('');
         ta.value = '';
+        checking = false; paintGc();
         U.$('[data-counter]', root).textContent = counterText('');
         U.$('[data-list]', root).innerHTML = listHtml();
         U.toast('Saved to your journal.');

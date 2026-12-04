@@ -230,7 +230,9 @@
       return '<p>Write ' + (tw.length >= 3 ? 'three' : 'a few') + ' short sentences' + (tw.length ? ', each using one of these words. They light up as you use them.' : ' about your day.') + '</p>' +
         (tw.length ? '<div class="word-chips" data-targets>' + tw.map(function (w) { var d = DY.wordInfo(w); return '<span class="word-chip tw' + (draft.indexOf(w) >= 0 ? ' used' : '') + '" data-tw="' + U.esc(w) + '">' + U.hz(w, d.py) + ' <span class="en">' + U.esc(d.en) + '</span></span>'; }).join('') + '</div>' : '') +
         '<label class="field"><span class="sr-only">Your sentences</span><textarea rows="4" lang="zh-CN" data-draft placeholder="我今天…">' + U.esc(draft) + '</textarea></label>' +
-        '<div class="row"><button class="btn primary" type="button" data-journal-save>Save to my journal</button><button class="btn quiet" type="button" data-say-draft>Hear it</button></div>' +
+        '<div class="row"><button class="btn" type="button" data-gc-check aria-pressed="' + !!st.gc + '">Check my writing</button>' +
+          '<button class="btn primary" type="button" data-journal-save>Save to my journal</button><button class="btn quiet" type="button" data-say-draft>Hear it</button></div>' +
+        '<div data-gc>' + (st.gc ? XE.grammar.html(XE.grammar.check(draft), { use: true }) : '') + '</div>' +
         (hc ? '<h3 class="step-h">Handwriting check</h3><p>Write this character from yesterday from memory: <b>' + U.esc(hc.py) + '</b>, ' + U.esc(hc.en) + '.</p><div data-handpad data-c="' + U.esc(hc.c) + '"></div>' : '');
     }
   };
@@ -303,6 +305,14 @@
   function writeTargets() {
     var plan = DY.plan();
     return (plan.yesterday.length ? plan.yesterday : plan.words).slice(0, 5);
+  }
+  /* Writing checker: feedback under the box, kept up to date as you edit once you have asked for it. */
+  function paintGc() {
+    var box = U.$('[data-gc]', root), ta = U.$('[data-draft]', root);
+    if (box && ta) box.innerHTML = XE.grammar.html(XE.grammar.check(ta.value), { use: true });
+  }
+  function markTargets(v) {
+    U.$$('[data-tw]', root).forEach(function (el) { el.classList.toggle('used', v.indexOf(el.getAttribute('data-tw')) >= 0); });
   }
   function handChar() {
     var plan = DY.plan(), pool = [];
@@ -802,6 +812,21 @@
       finishStep('write');
       return;
     }
+    if (t.closest('[data-gc-check]')) {
+      st.gc = true; paintGc();
+      var cb = U.$('[data-gc-check]', root); if (cb) cb.setAttribute('aria-pressed', 'true');
+      var gcBox = U.$('[data-gc]', root); if (gcBox) gcBox.scrollIntoView({ block: 'nearest', behavior: U.reducedMotion() ? 'auto' : 'smooth' });
+      return;
+    }
+    if (t.closest('[data-gc-use]')) {
+      var dta = U.$('[data-draft]', root);
+      if (!dta) return;
+      var better = XE.grammar.check(dta.value).fixed;
+      dta.value = better; S.day().draft = better; S.save();
+      markTargets(better); paintGc();
+      U.toast('Your text now uses the suggested version. Read it aloud once, then save it.');
+      return;
+    }
     if (t.closest('[data-say-draft]')) { var d = U.$('[data-draft]', root); if (d && d.value.trim()) SP.speak(d.value.trim()); else U.toast('Write something first.'); return; }
     // Log
     if ((a = t.closest('[data-unextra]'))) { L.removeExtra(U.today(), a.getAttribute('data-unextra')); U.$('[data-extra-list]', root).innerHTML = extraListHtml(); refreshHead(); }
@@ -851,11 +876,13 @@
     });
     var saveNote = U.debounce(function (v) { S.day().note = v; S.save(); }, 500);
     var saveDraft = U.debounce(function (v) { S.day().draft = v; S.save(); }, 500);
+    var recheck = U.debounce(function () { if (st.gc && open === 'write') paintGc(); }, 400);
     main.addEventListener('input', function (e) {
       if (e.target.hasAttribute('data-note')) saveNote(e.target.value);
       if (e.target.hasAttribute('data-draft')) {
         var v = e.target.value; saveDraft(v);
-        U.$$('[data-tw]', root).forEach(function (el) { el.classList.toggle('used', v.indexOf(el.getAttribute('data-tw')) >= 0); });
+        markTargets(v);
+        recheck(); // once you have checked, the feedback follows your edits
       }
     });
     main.addEventListener('submit', function (e) {

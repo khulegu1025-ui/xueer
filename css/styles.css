@@ -776,6 +776,32 @@ legend { font-weight: 500; margin-bottom: 8px; padding: 0; }
 .keep-opt .keep-min { margin-top: auto; padding-top: 4px; color: var(--ink-3); font-size: .875rem; }
 .keep-note { margin: 10px 0 0; }
 .keep .row { margin-top: 14px; }
+
+/* Writing checker: red = mistake, amber = check this, blue = tip (the same colours as the stroke checker) */
+.gc { --gc: var(--ink-3); margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--r); max-width: 760px; }
+.gc .error { --gc: var(--seal); }
+.gc .warn { --gc: var(--part-b); }
+.gc .tip { --gc: var(--t4); }
+.gc-sum { margin: 0 0 6px; }
+.gc-text { margin: 0; font-family: var(--kai); font-size: 1.375rem; line-height: 2.1; }
+.gc-mark { background: none; color: inherit; text-decoration: underline wavy var(--gc); text-decoration-thickness: 1.5px; text-underline-offset: 7px; }
+.gc-sup { font-family: var(--sans); font-size: .6875rem; font-weight: 600; color: var(--gc); margin-left: 1px; }
+.gc-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 0; }
+.gc-item { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 10px; padding: 12px 0 2px; border-top: 1px solid var(--line); }
+.gc-n { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--gc); color: var(--paper); font-size: .75rem; font-weight: 600; margin-top: 2px; }
+.gc-title { margin: 0; font-weight: 600; }
+.gc-tag { font-weight: 500; font-size: .8125rem; color: var(--gc); margin-right: 4px; }
+.gc-fix { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 6px 0 2px; }
+.gc-from { font-size: 1.1875rem; color: var(--ink-3); text-decoration: line-through; text-decoration-color: var(--gc); }
+.gc-to { font-size: 1.1875rem; color: var(--jade); font-weight: 500; }
+.gc-to i { font-family: var(--sans); font-size: .875rem; font-style: normal; }
+.gc-why { margin: 4px 0 0; color: var(--ink-2); font-size: .9375rem; max-width: 64ch; }
+.gc-better { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+.gc-better .small { margin: 0; }
+.gc-better .zh { margin: 2px 0 0; font-size: 1.3rem; line-height: 1.8; }
+.gc-better .row { margin-top: 8px; }
+.gc-better .gc-left { margin: 6px 0 0; color: var(--part-b); }
+.gc-note { margin: 12px 0 0; }
 .bonus-line { max-width: 760px; margin: 10px 0 26px 58px; color: var(--ink-3); }
 .log-box > summary { cursor: pointer; list-style: none; }
 .log-box > summary::-webkit-details-marker { display: none; }
